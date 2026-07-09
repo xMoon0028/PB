@@ -7,14 +7,13 @@ if (!in_array($_SESSION['role'], ['admin', 'executive_admin'])) {
     exit();
 }
 
-// =====================
-// Helpers
-// =====================
 function h($v): string {
     return htmlspecialchars((string)($v ?? ''), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
+
 function formatActionLabel(string $actionRaw): string {
     $actionRaw = strtolower(trim($actionRaw));
+
     switch ($actionRaw) {
         case 'edit': return 'UPDATE';
         case 'log in':
@@ -27,17 +26,19 @@ function formatActionLabel(string $actionRaw): string {
         default: return strtoupper($actionRaw);
     }
 }
+
 function formatDateTimeNice(?string $value): string {
     $value = trim((string)($value ?? ''));
+
     if ($value === '') return '—';
+
     $ts = strtotime($value);
+
     if ($ts === false) return h($value);
+
     return date('M d, Y • h:i A', $ts);
 }
 
-// =====================
-// Handle Search + Date Filters
-// =====================
 $search    = isset($_GET['search']) ? trim($_GET['search']) : '';
 $from_date = isset($_GET['from_date']) ? trim($_GET['from_date']) : '';
 $to_date   = isset($_GET['to_date']) ? trim($_GET['to_date']) : '';
@@ -46,19 +47,17 @@ $where = [];
 $params = [];
 $types  = "";
 
-// Search filter
 if ($search !== '') {
     $where[] = "(u.first_name LIKE ? OR l.action_type LIKE ? OR l.module LIKE ? OR l.description LIKE ? OR u.email LIKE ?)";
     $like = "%{$search}%";
-    $params[] = $like; 
-    $params[] = $like; 
-    $params[] = $like; 
-    $params[] = $like; 
+    $params[] = $like;
+    $params[] = $like;
+    $params[] = $like;
+    $params[] = $like;
     $params[] = $like;
     $types .= "sssss";
 }
 
-// Date filters
 if ($from_date !== '' && $to_date !== '') {
     $where[] = "DATE(l.log_time) BETWEEN ? AND ?";
     $params[] = $from_date;
@@ -97,481 +96,742 @@ if (!$stmt) die("Prepare failed: " . $conn->error);
 if (!empty($params)) {
     $stmt->bind_param($types, ...$params);
 }
+
 $stmt->execute();
 $logs_result = $stmt->get_result();
 
-// =====================
-// Quick summary
-// =====================
 $totalLogs = (int)$logs_result->num_rows;
 $activeFilters = ($search !== '' || $from_date !== '' || $to_date !== '') ? 'Yes' : 'No';
+
 $rangeLabel = 'All time';
-if ($from_date !== '' && $to_date !== '') $rangeLabel = h($from_date) . " to " . h($to_date);
-elseif ($from_date !== '') $rangeLabel = "From " . h($from_date);
-elseif ($to_date !== '') $rangeLabel = "Up to " . h($to_date);
+if ($from_date !== '' && $to_date !== '') {
+    $rangeLabel = h($from_date) . " to " . h($to_date);
+} elseif ($from_date !== '') {
+    $rangeLabel = "From " . h($from_date);
+} elseif ($to_date !== '') {
+    $rangeLabel = "Up to " . h($to_date);
+}
 ?>
 
 <?php include "../includes/header.php"; ?>
 <?php include "../includes/navbar.php"; ?>
 
 <style>
-  :root{
-    --green-900:#0f3d2e;
-    --green-800:#14532d;
-    --green-700:#166534;
-    --green-600:#15803d;
-    --green-500:#16a34a;
-    --green-100:#dcfce7;
-    --green-50:#f0fdf4;
+  :root {
+    --brand-950: #052e1b;
+    --brand-900: #064e2b;
+    --brand-800: #166534;
+    --brand-700: #15803d;
+    --brand-600: #16a34a;
+    --brand-500: #22c55e;
+    --brand-100: #dcfce7;
+    --brand-50: #f0fdf4;
 
-    --black:#0b0f0c;
-    --text:#111827;
-    --muted:#6b7280;
-    --muted-2:#9ca3af;
+    --ink: #0f172a;
+    --text: #1f2937;
+    --soft: #64748b;
+    --muted: #94a3b8;
+    --line: #e2e8f0;
+    --line-dark: #cbd5e1;
+    --page: #f8fafc;
+    --card: #ffffff;
 
-    --white:#ffffff;
-    --bg:#f3f4f6;
-    --bg-soft:#eef2f0;
-    --border:#d1d5db;
-    --border-soft:#e5e7eb;
+    --radius-xl: 24px;
+    --radius-lg: 18px;
 
-    --shadow-sm:0 6px 18px rgba(0,0,0,.05);
-    --shadow-md:0 14px 30px rgba(0,0,0,.08);
-    --radius:16px;
-    --radius-sm:12px;
+    --shadow-sm: 0 8px 20px rgba(15, 23, 42, .06);
+    --shadow-md: 0 18px 40px rgba(15, 23, 42, .09);
   }
 
-  html, body{
+  html,
+  body {
+    margin: 0 !important;
+    padding: 0 !important;
+    color: var(--text);
     background:
-      radial-gradient(circle at top left, rgba(22,163,74,.06), transparent 24%),
-      linear-gradient(180deg, #f8fafc 0%, var(--bg) 100%);
-    margin:0 !important;
-    padding:0 !important;
-    color:var(--text);
+      radial-gradient(circle at top left, rgba(34, 197, 94, .18), transparent 30%),
+      radial-gradient(circle at top right, rgba(6, 78, 43, .10), transparent 34%),
+      linear-gradient(180deg, #ffffff 0%, var(--page) 42%, #eef2f7 100%);
     font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   }
 
-  main.app-content, .app-content{ margin-top:0 !important; padding-top:0 !important; }
-  .content-wrapper, .main, .page-content, .content, .container-fluid{ margin-top:0 !important; padding-top:0 !important; }
-
-  .page-shell{
-    width:100%;
-    padding:18px 18px 34px;
+  main.app-content,
+  .app-content,
+  .content-wrapper,
+  .main,
+  .page-content,
+  .content,
+  .container-fluid {
+    margin-top: 0 !important;
+    padding-top: 0 !important;
   }
 
-  .page-wrap{
-    width:100%;
-    max-width:1600px;
-    margin:0 auto;
+  .page-shell {
+    width: 100%;
+    padding: 22px 18px 38px;
   }
 
-  .page-head{
-    background: linear-gradient(135deg, rgba(255,255,255,.98), rgba(240,253,244,.96));
-    border: 1px solid rgba(22,163,74,.14);
-    border-left: 6px solid var(--green-500);
-    border-radius: calc(var(--radius) + 2px);
-    box-shadow: var(--shadow-md);
-    padding: 18px;
+  .page-wrap {
+    width: 100%;
+    max-width: 1640px;
+    margin: 0 auto;
+  }
+
+  .hero-card {
     position: relative;
+    overflow: hidden;
+    border-radius: var(--radius-xl);
+    border: 1px solid rgba(22, 101, 52, .12);
+    background:
+      linear-gradient(135deg, rgba(255, 255, 255, .96), rgba(240, 253, 244, .92)),
+      #fff;
+    box-shadow: var(--shadow-md);
+  }
+
+  .hero-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(circle at 88% 8%, rgba(34, 197, 94, .22), transparent 24%),
+      radial-gradient(circle at 10% 95%, rgba(20, 83, 45, .10), transparent 25%);
+    pointer-events: none;
+  }
+
+  .hero-inner {
+    position: relative;
+    z-index: 1;
+    padding: 22px;
+  }
+
+  .hero-row {
+    display: flex;
+    justify-content: space-between;
+    gap: 18px;
+    align-items: flex-start;
+    flex-wrap: wrap;
+  }
+
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 11px;
+    border-radius: 999px;
+    color: var(--brand-900);
+    background: rgba(34, 197, 94, .12);
+    border: 1px solid rgba(34, 197, 94, .18);
+    font-size: .76rem;
+    font-weight: 900;
+    letter-spacing: .06em;
+    text-transform: uppercase;
+  }
+
+  .page-title {
+    margin: 12px 0 0;
+    color: var(--brand-950);
+    font-size: clamp(1.55rem, 2.2vw, 2.25rem);
+    font-weight: 950;
+    letter-spacing: -.04em;
+    line-height: 1.05;
+  }
+
+  .page-subtitle {
+    margin: 9px 0 0;
+    color: var(--soft);
+    font-size: .97rem;
+  }
+
+  .page-subtitle strong {
+    color: var(--brand-900);
+    font-weight: 900;
+  }
+
+  .metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px;
+    margin-top: 18px;
+  }
+
+  .metric-card {
+    position: relative;
+    overflow: hidden;
+    min-height: 104px;
+    padding: 16px;
+    border-radius: var(--radius-lg);
+    border: 1px solid rgba(226, 232, 240, .9);
+    background: rgba(255, 255, 255, .92);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .metric-card::after {
+    content: "";
+    position: absolute;
+    right: -28px;
+    bottom: -34px;
+    width: 110px;
+    height: 110px;
+    border-radius: 999px;
+    background: rgba(34, 197, 94, .10);
+  }
+
+  .metric-label {
+    color: var(--soft);
+    font-size: .73rem;
+    text-transform: uppercase;
+    letter-spacing: .075em;
+    font-weight: 900;
+  }
+
+  .metric-value {
+    margin-top: 8px;
+    color: var(--brand-900);
+    font-size: 1.22rem;
+    line-height: 1.15;
+    font-weight: 950;
+    letter-spacing: -.03em;
+    word-break: break-word;
+  }
+
+  .metric-note {
+    margin-top: 8px;
+    color: var(--muted);
+    font-size: .80rem;
+    font-weight: 700;
+  }
+
+  .panel {
+    margin-top: 16px;
+    border-radius: var(--radius-xl);
+    border: 1px solid rgba(226, 232, 240, .95);
+    background: rgba(255, 255, 255, .94);
+    box-shadow: var(--shadow-md);
     overflow: hidden;
   }
 
-  .page-head::after{
-    content:"";
-    position:absolute;
-    inset:auto -70px -70px auto;
-    width:180px;
-    height:180px;
-    background: radial-gradient(circle, rgba(22,163,74,.12), transparent 70%);
-    pointer-events:none;
+  .panel-top {
+    padding: 17px 18px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    border-bottom: 1px solid var(--line);
+    background: linear-gradient(180deg, #fff, #f8fafc);
   }
 
-  .head-row{
-    display:flex;
-    justify-content:space-between;
-    gap:14px;
-    flex-wrap:wrap;
-    align-items:flex-start;
+  .panel-title {
+    margin: 0;
+    color: var(--brand-950);
+    font-size: 1rem;
+    font-weight: 950;
+    letter-spacing: -.02em;
+    display: flex;
+    align-items: center;
+    gap: 9px;
   }
 
-  .title{
-    margin:0;
-    font-weight:900;
-    color:var(--green-900);
-    font-size:1.55rem;
-    letter-spacing:-.02em;
+  .panel-help {
+    margin-top: 5px;
+    color: var(--soft);
+    font-size: .86rem;
   }
 
-  .sub{
-    margin-top:8px;
-    color:var(--muted);
-    font-size:.95rem;
-    display:flex;
-    gap:10px;
-    flex-wrap:wrap;
-    align-items:center;
+  .panel-body {
+    padding: 18px;
   }
 
-  .sub strong{
-    color:var(--green-800);
-    font-weight:800;
+  .filter-row {
+    display: grid;
+    grid-template-columns: minmax(280px, 1fr) minmax(150px, 190px) minmax(150px, 190px) auto;
+    gap: 12px;
+    align-items: end;
   }
 
-  .summary{
-    margin-top:16px;
-    display:grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap:12px;
+  .field {
+    min-width: 0;
   }
 
-  .sum-card{
-    background:linear-gradient(180deg, #ffffff 0%, #f9fafb 100%);
-    border:1px solid var(--border-soft);
-    border-radius:14px;
-    padding:14px;
-    min-height:90px;
-    box-shadow:var(--shadow-sm);
-    transition:transform .18s ease, box-shadow .18s ease, border-color .18s ease;
-    position:relative;
-    overflow:hidden;
+  .field label,
+  .form-label {
+    color: #334155;
+    font-size: .78rem;
+    font-weight: 850;
+    margin-bottom: 7px;
   }
 
-  .sum-card::before{
-    content:"";
-    position:absolute;
-    left:0;
-    top:0;
-    bottom:0;
-    width:4px;
-    background:linear-gradient(180deg, var(--green-500), var(--green-700));
-    opacity:.95;
+  .form-control,
+  .form-select {
+    height: 45px;
+    border-radius: 14px;
+    border: 1px solid var(--line-dark);
+    background-color: #fff;
+    color: var(--ink);
+    box-shadow: none !important;
   }
 
-  .sum-card:hover{
-    transform:translateY(-3px);
-    box-shadow:var(--shadow-md);
-    border-color:rgba(22,163,74,.28);
+  .form-control:focus,
+  .form-select:focus {
+    border-color: rgba(34, 197, 94, .58);
+    box-shadow: 0 0 0 .22rem rgba(34, 197, 94, .14) !important;
   }
 
-  .sum-k{
-    font-size:.78rem;
-    color:var(--muted);
-    text-transform:uppercase;
-    letter-spacing:.06em;
-    font-weight:800;
+  .filter-actions {
+    display: flex;
+    gap: 10px;
+    align-items: center;
   }
 
-  .sum-v{
-    font-weight:900;
-    color:var(--green-800);
-    margin-top:6px;
-    font-size:1.10rem;
-    letter-spacing:-.02em;
+  .btn {
+    border-radius: 13px;
+    font-weight: 800;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+    transition: transform .16s ease, box-shadow .16s ease, background .16s ease, border-color .16s ease;
+    box-shadow: none !important;
   }
 
-  .panel{
-    margin-top:14px;
-    background:rgba(255,255,255,.96);
-    border:1px solid rgba(17,24,39,.07);
-    border-top:4px solid var(--green-500);
-    border-radius:var(--radius);
-    box-shadow:var(--shadow-md);
-    padding:16px;
-    backdrop-filter: blur(6px);
+  .btn:hover {
+    transform: translateY(-1px);
   }
 
-  .panel-head{
-    display:flex;
-    justify-content:space-between;
-    gap:12px;
-    flex-wrap:wrap;
-    margin-bottom:12px;
-    align-items:flex-start;
-    padding-bottom:10px;
-    border-bottom:1px solid var(--border-soft);
+  .btn-success {
+    background: linear-gradient(135deg, var(--brand-700), var(--brand-500));
+    border: 0;
+    color: #fff;
   }
 
-  .panel-title{
-    margin:0;
-    font-weight:900;
-    color:var(--green-900);
-    display:flex;
-    align-items:center;
-    gap:10px;
-    letter-spacing:-.01em;
+  .btn-success:hover {
+    background: linear-gradient(135deg, var(--brand-900), var(--brand-600));
+    color: #fff;
+    box-shadow: 0 14px 30px rgba(22, 163, 74, .22) !important;
   }
 
-  .panel-title small{
-    font-weight:700;
-    color:var(--muted);
+  .btn-outline-secondary {
+    border-color: var(--line-dark);
+    color: var(--ink);
+    background: #fff;
   }
 
-  .filter-row{
-    display:flex;
-    gap:10px;
-    align-items:end;
-    flex-wrap:wrap;
+  .btn-outline-secondary:hover {
+    color: #fff;
+    background: var(--ink);
+    border-color: var(--ink);
   }
 
-  .field{
-    display:flex;
-    flex-direction:column;
+  .table-card {
+    margin-top: 16px;
+    overflow: hidden;
+    border-radius: var(--radius-xl);
+    border: 1px solid rgba(226, 232, 240, .95);
+    background: var(--card);
+    box-shadow: var(--shadow-md);
   }
 
-  .field label{
-    font-size:.78rem;
-    color:var(--muted);
-    margin-bottom:6px;
-    font-weight:700;
+  .table-responsive {
+    max-height: calc(100vh - 260px);
+    overflow-x: visible !important;
   }
 
-  .field.search{ min-width:320px; flex:1 1 520px; }
-  .field.date{ width:190px; }
-  .actions{ display:flex; gap:10px; flex-wrap:wrap; }
-
-  .btn{
-    border-radius:12px;
-    font-weight:700;
-    display:inline-flex;
-    align-items:center;
-    gap:8px;
-    white-space:nowrap;
-    transition:all .2s ease;
-    box-shadow:none !important;
+  .logs-table {
+    width: 100%;
+    margin: 0;
+    table-layout: auto;
   }
 
-  .btn-success{
-    background:linear-gradient(135deg, var(--green-600), var(--green-500));
-    border:none;
-    color:#fff;
-  }
-
-  .btn-success:hover{
-    background:linear-gradient(135deg, var(--green-700), var(--green-600));
-    transform:translateY(-1px);
-  }
-
-  .btn-outline-secondary{
-    border-color:var(--border);
-    color:var(--text);
-    background:#fff;
-  }
-
-  .btn-outline-secondary:hover{
-    background:var(--black);
-    color:#fff;
-    border-color:var(--black);
-  }
-
-  .form-control, .form-select{
-    height:44px;
-    border-radius:12px;
-    border:1px solid var(--border);
-    box-shadow:none !important;
-    background:#fff;
-    color:var(--text);
-  }
-
-  .form-control:focus, .form-select:focus{
-    border-color: rgba(22,163,74,.45);
-    box-shadow: 0 0 0 .2rem rgba(22,163,74,.14) !important;
-  }
-
-  .table-card{
-    margin-top:14px;
-    overflow:hidden;
-    border-radius:var(--radius);
-    border:1px solid var(--border-soft);
-    background:var(--card);
-    box-shadow:var(--shadow-sm);
-  }
-
-  .table{
-    margin:0;
-  }
-
-  .table thead th{
+  .logs-table thead th {
     position: sticky;
     top: 0;
-    z-index: 2;
-    background:linear-gradient(135deg, var(--green-900), var(--green-700)) !important;
-    color: #fff !important;
-    border-color: rgba(255,255,255,.10) !important;
-    font-weight: 800;
-    font-size: .78rem;
+    z-index: 3;
+    padding: 13px;
+    color: #334155 !important;
+    background: #f8fafc !important;
+    border-color: #e2e8f0 !important;
+    font-size: .68rem;
+    font-weight: 950;
+    letter-spacing: .085em;
     text-transform: uppercase;
-    letter-spacing: .08em;
-    white-space: nowrap;
-    padding-top:14px;
-    padding-bottom:14px;
-  }
-
-  .table tbody td{
-    vertical-align: middle;
-    border-color: rgba(15,23,42,.06);
     white-space: normal;
     overflow-wrap: anywhere;
-    padding-top:13px;
-    padding-bottom:13px;
-    font-size:.93rem;
   }
 
-  .table-hover tbody tr{
-    transition:background-color .18s ease;
+  .logs-table tbody td {
+    padding: 13px;
+    border-color: rgba(226, 232, 240, .9);
+    vertical-align: top;
+    font-size: .91rem;
+    white-space: normal;
+    overflow-wrap: anywhere;
+    word-break: break-word;
   }
 
-  .table-hover tbody tr:hover{
-    background: var(--green-50);
+  .logs-table tbody tr {
+    transition: background .14s ease;
   }
 
-  .user-stack{
-    display:flex;
-    flex-direction:column;
-    gap:4px;
+  .logs-table tbody tr:nth-child(even) {
+    background: #fbfdff;
   }
 
-  .user-stack .top{
-    font-weight:800;
-    color:var(--text);
+  .logs-table tbody tr:hover {
+    background: var(--brand-50);
   }
 
-  .user-stack .sub{
-    font-size:.78rem;
-    color:var(--muted);
+  .user-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    min-width: 0;
   }
 
-  .module-pill{
-    display:inline-flex;
-    align-items:center;
-    justify-content:center;
-    padding:.34rem .68rem;
-    border-radius:999px;
-    background:#f3f4f6;
-    border:1px solid var(--border-soft);
-    color:var(--text);
-    font-weight:700;
-    font-size:.78rem;
+  .user-stack .top {
+    color: var(--ink);
+    font-weight: 900;
   }
 
-  .chip{
-    display:inline-flex;
-    align-items:center;
-    gap:6px;
-    padding:.30rem .62rem;
-    border-radius:999px;
-    font-weight:800;
-    font-size:.76rem;
-    border:1px solid rgba(15,23,42,.10);
-    white-space:nowrap;
+  .user-stack .sub {
+    color: var(--soft);
+    font-size: .79rem;
+    font-weight: 650;
   }
 
-  .chip-green{ background: rgba(22,163,74,.12); border-color: rgba(22,163,74,.22); color:#166534; }
-  .chip-yellow{ background: rgba(245,158,11,.14); border-color: rgba(245,158,11,.22); color:#92400e; }
-  .chip-red{ background: rgba(220,38,38,.12); border-color: rgba(220,38,38,.22); color:#991b1b; }
-  .chip-gray{ background: rgba(100,116,139,.10); border-color: rgba(100,116,139,.18); color:#334155; }
-  .chip-blue{ background: rgba(37,99,235,.12); border-color: rgba(37,99,235,.20); color:#1e40af; }
-
-  .empty-state{
-    padding:36px 20px;
-    text-align:center;
-    color:var(--muted);
+  .module-pill {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 30px;
+    padding: .35rem .72rem;
+    border-radius: 999px;
+    font-size: .74rem;
+    font-weight: 900;
+    color: #334155;
+    background: #f8fafc;
+    border: 1px solid var(--line);
   }
 
-  @media (max-width: 992px){
-    .summary{ grid-template-columns: 1fr 1fr; }
-    .field.date{ width:100%; }
-    .actions{ width:100%; }
-    .actions .btn{ width:100%; justify-content:center; }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 30px;
+    padding: .35rem .72rem;
+    border-radius: 999px;
+    font-size: .74rem;
+    font-weight: 900;
+    border: 1px solid transparent;
+    white-space: nowrap;
   }
 
-  @media (max-width: 576px){
-    .summary{ grid-template-columns: 1fr; }
-    .page-shell{ padding:14px 12px 28px; }
-    .title{ font-size:1.28rem; }
+  .chip-green {
+    color: #166534;
+    background: rgba(34, 197, 94, .13);
+    border-color: rgba(34, 197, 94, .22);
   }
+
+  .chip-yellow {
+    color: #92400e;
+    background: rgba(245, 158, 11, .14);
+    border-color: rgba(245, 158, 11, .24);
+  }
+
+  .chip-red {
+    color: #991b1b;
+    background: rgba(220, 38, 38, .12);
+    border-color: rgba(220, 38, 38, .22);
+  }
+
+  .chip-gray {
+    color: #334155;
+    background: #f8fafc;
+    border-color: var(--line);
+  }
+
+  .chip-blue {
+    color: #1e40af;
+    background: rgba(37, 99, 235, .12);
+    border-color: rgba(37, 99, 235, .20);
+  }
+
+  .empty-state {
+    padding: 42px 20px;
+    text-align: center;
+    color: var(--soft);
+  }
+
+  .empty-state i {
+    width: 54px;
+    height: 54px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 18px;
+    color: var(--brand-800);
+    background: var(--brand-50);
+    margin-bottom: 12px;
+    font-size: 1.25rem;
+  }
+
+  @media (max-width: 1200px) {
+    .filter-row {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .filter-actions {
+      grid-column: 1 / -1;
+    }
+
+    .filter-actions .btn {
+      flex: 1;
+      justify-content: center;
+    }
+  }
+
+  @media (max-width: 992px) {
+    .metrics-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .table-responsive {
+      max-height: none;
+    }
+  }
+
+  @media (max-width: 768px) {
+    .page-shell {
+      padding: 14px 12px 30px;
+    }
+
+    .hero-inner,
+    .panel-body {
+      padding: 16px;
+    }
+
+    .filter-row {
+      grid-template-columns: 1fr;
+    }
+
+    .filter-actions,
+    .filter-actions .btn {
+      width: 100%;
+    }
+
+    .filter-actions .btn {
+      justify-content: center;
+    }
+  }
+
+  @media (max-width: 576px) {
+    .metrics-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .logs-table thead th,
+    .logs-table tbody td {
+      font-size: .76rem;
+      padding: 9px 6px;
+    }
+  }
+  /* MOBILE CARD TABLE VIEW */
+@media (max-width: 768px) {
+
+  .table-responsive {
+    overflow-x: visible !important;
+    max-height: unset !important;
+  }
+
+  .logs-table,
+  .logs-table thead,
+  .logs-table tbody,
+  .logs-table th,
+  .logs-table td,
+  .logs-table tr {
+    display: block;
+    width: 100%;
+  }
+
+  .logs-table {
+    min-width: 0 !important;
+    border: 0;
+  }
+
+  .logs-table thead {
+    display: none;
+  }
+
+  .logs-table tbody {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 12px;
+  }
+
+  .logs-table tbody tr.log-row {
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    background: #fff;
+    padding: 14px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .logs-table tbody td {
+    display: grid;
+    grid-template-columns: 120px minmax(0, 1fr);
+    gap: 10px;
+    align-items: start;
+    text-align: left !important;
+    border: 0 !important;
+    padding: 8px 0;
+    font-size: .88rem;
+  }
+
+  .logs-table tbody td::before {
+    content: attr(data-label);
+    font-size: .72rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    color: var(--soft);
+  }
+
+  .logs-table tbody td:first-child {
+    padding-top: 0;
+  }
+
+  .logs-table tbody td:last-child {
+    padding-bottom: 0;
+  }
+
+  .logs-table .chip,
+  .logs-table .module-pill {
+    justify-self: start;
+  }
+}
+
+@media (max-width: 480px) {
+
+  .logs-table tbody td {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+
+  .logs-table tbody tr.log-row {
+    padding: 12px;
+  }
+}
 </style>
 
 <main class="app-content">
   <div class="page-shell">
     <div class="page-wrap">
 
-      <div class="page-head">
-        <div class="head-row">
-          <div>
-            <h2 class="title">System Activity Logs</h2>
-            <div class="sub">
-              View system actions and user activity
-              • Records: <strong><?= (int)$totalLogs ?></strong>
+      <section class="hero-card">
+        <div class="hero-inner">
+          <div class="hero-row">
+            <div>
+              <div class="eyebrow">
+                <i class="fa fa-clock-rotate-left"></i>
+                System Audit Trail
+              </div>
+
+              <h2 class="page-title">System Activity Logs</h2>
+
+              <div class="page-subtitle">
+                View system actions and user activity • Records:
+                <strong><?= (int)$totalLogs ?></strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="metrics-grid">
+            <div class="metric-card">
+              <div class="metric-label">Total Results</div>
+              <div class="metric-value"><?= number_format((int)$totalLogs) ?></div>
+              <div class="metric-note">Logs matching current view</div>
+            </div>
+
+            <div class="metric-card">
+              <div class="metric-label">Date Range</div>
+              <div class="metric-value"><?= $rangeLabel ?></div>
+              <div class="metric-note">Selected period</div>
+            </div>
+
+            <div class="metric-card">
+              <div class="metric-label">Search</div>
+              <div class="metric-value"><?= $search !== '' ? h($search) : '—' ?></div>
+              <div class="metric-note">Keyword filter</div>
+            </div>
+
+            <div class="metric-card">
+              <div class="metric-label">Active Filters</div>
+              <div class="metric-value"><?= h($activeFilters) ?></div>
+              <div class="metric-note">Filter status</div>
             </div>
           </div>
         </div>
+      </section>
 
-        <div class="summary">
-          <div class="sum-card">
-            <div class="sum-k">Total Results</div>
-            <div class="sum-v"><?= (int)$totalLogs ?></div>
+      <section class="panel">
+        <div class="panel-top">
+          <div>
+            <h5 class="panel-title">
+              <i class="fa fa-sliders"></i>
+              Filters
+            </h5>
+            <div class="panel-help">Search by user, email, action, module, description, or date range.</div>
           </div>
-          <div class="sum-card">
-            <div class="sum-k">Date Range</div>
-            <div class="sum-v"><?= $rangeLabel ?></div>
-          </div>
-          <div class="sum-card">
-            <div class="sum-k">Search</div>
-            <div class="sum-v"><?= $search !== '' ? h($search) : '—' ?></div>
-          </div>
-          <div class="sum-card">
-            <div class="sum-k">Active Filters</div>
-            <div class="sum-v"><?= $activeFilters ?></div>
-          </div>
-        </div>
-      </div>
 
-      <div class="panel">
-        <div class="panel-head">
-          <h5 class="panel-title">
-            <i class="fa fa-sliders"></i> Filters
-            <small>Refine and search logs</small>
-          </h5>
-          <div class="text-muted small">Search applies to user, email, action, module, and description</div>
+          <div class="small-note">Search applies to user, email, action, module, and description.</div>
         </div>
 
-        <form method="get" class="filter-row">
-          <div class="field search">
-            <label>Search</label>
-            <input type="text" name="search" class="form-control" placeholder="Search logs..."
-                   value="<?= h($search) ?>" autocomplete="off">
-          </div>
+        <div class="panel-body">
+          <form method="get" class="filter-row">
+            <div class="field">
+              <label>Search</label>
+              <input type="text" name="search" class="form-control" placeholder="Search logs..."
+                     value="<?= h($search) ?>" autocomplete="off">
+            </div>
 
-          <div class="field date">
-            <label>From</label>
-            <input type="date" name="from_date" class="form-control" value="<?= h($from_date) ?>">
-          </div>
+            <div class="field">
+              <label>From</label>
+              <input type="date" name="from_date" class="form-control" value="<?= h($from_date) ?>">
+            </div>
 
-          <div class="field date">
-            <label>To</label>
-            <input type="date" name="to_date" class="form-control" value="<?= h($to_date) ?>">
-          </div>
+            <div class="field">
+              <label>To</label>
+              <input type="date" name="to_date" class="form-control" value="<?= h($to_date) ?>">
+            </div>
 
-          <div class="actions">
-            <button class="btn btn-success" type="submit"><i class="fa fa-filter"></i> Apply</button>
-            <a href="activity_logs.php" class="btn btn-outline-secondary"><i class="fa fa-rotate-left"></i> Reset</a>
-          </div>
-        </form>
-      </div>
+            <div class="filter-actions">
+              <button class="btn btn-success" type="submit">
+                <i class="fa fa-filter"></i> Apply
+              </button>
 
-      <div class="table-card">
+              <a href="activity_logs.php" class="btn btn-outline-secondary">
+                <i class="fa fa-rotate-left"></i> Reset
+              </a>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <section class="table-card">
         <div class="table-responsive">
           <?php if ($logs_result->num_rows > 0): ?>
-            <table class="table table-hover align-middle" id="logsTable">
-              <thead class="text-center">
+            <table class="table table-hover align-middle logs-table" id="logsTable">
+              <thead>
                 <tr>
-                  <th class="text-start" style="width:260px;">User</th>
-                  <th style="width:140px;">Action</th>
-                  <th class="text-start" style="width:220px;">Module</th>
+                  <th class="text-start">User</th>
+                  <th class="text-center">Action</th>
+                  <th class="text-start">Module</th>
                   <th class="text-start">Description</th>
-                  <th style="width:220px;">Date &amp; Time</th>
+                  <th class="text-center">Date &amp; Time</th>
                 </tr>
               </thead>
+
               <tbody>
                 <?php while ($log = $logs_result->fetch_assoc()): ?>
                   <?php
@@ -589,6 +849,7 @@ elseif ($to_date !== '') $rangeLabel = "Up to " . h($to_date);
                     $desc     = trim((string)($log['description'] ?? ''));
                     $dateNice = formatDateTimeNice($log['log_time'] ?? '');
                   ?>
+
                   <tr class="log-row">
                     <td class="text-start">
                       <div class="user-stack">
@@ -596,25 +857,37 @@ elseif ($to_date !== '') $rangeLabel = "Up to " . h($to_date);
                         <div class="sub"><?= $email !== '' ? h($email) : 'No email available' ?></div>
                       </div>
                     </td>
+
                     <td class="text-center">
                       <span class="chip <?= h($chipClass) ?>"><?= h($action) ?></span>
                     </td>
+
                     <td class="text-start">
                       <span class="module-pill"><?= h($module !== '' ? $module : '—') ?></span>
                     </td>
-                    <td class="text-start"><?= h($desc !== '' ? $desc : '—') ?></td>
-                    <td class="text-center"><?= h($dateNice) ?></td>
+
+                    <td class="text-start">
+                      <?= h($desc !== '' ? $desc : '—') ?>
+                    </td>
+
+                    <td class="text-center">
+                      <?= h($dateNice) ?>
+                    </td>
                   </tr>
                 <?php endwhile; ?>
               </tbody>
             </table>
           <?php else: ?>
             <div class="empty-state">
-              No logs found<?= ($search !== '' || $from_date !== '' || $to_date !== '') ? ' for the selected filters.' : '.' ?>
+              <i class="fa fa-clock-rotate-left"></i>
+              <div class="fw-bold">No logs found</div>
+              <div class="small">
+                <?= ($search !== '' || $from_date !== '' || $to_date !== '') ? 'Try changing your filters.' : 'Activity logs will appear here.' ?>
+              </div>
             </div>
           <?php endif; ?>
         </div>
-      </div>
+      </section>
 
     </div>
   </div>

@@ -489,6 +489,99 @@ $messages = [
     .page-shell{ padding:14px 12px 28px; }
     .title{ font-size:1.28rem; }
   }
+  /* MOBILE CARD TABLE VIEW */
+@media (max-width: 768px) {
+
+  .table-responsive {
+    overflow-x: visible !important;
+  }
+
+  #pendingUsersTable,
+  #pendingUsersTable thead,
+  #pendingUsersTable tbody,
+  #pendingUsersTable th,
+  #pendingUsersTable td,
+  #pendingUsersTable tr {
+    display: block;
+    width: 100%;
+  }
+
+  #pendingUsersTable {
+    min-width: 0 !important;
+    border: 0;
+  }
+
+  #pendingUsersTable thead {
+    display: none;
+  }
+
+  #pendingUsersTable tbody {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    padding: 12px;
+  }
+
+  #pendingUsersTable tbody tr.pending-row {
+    border: 1px solid var(--border-soft);
+    border-radius: 18px;
+    background: #fff;
+    padding: 14px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  #pendingUsersTable tbody td {
+    display: grid;
+    grid-template-columns: 110px minmax(0, 1fr);
+    gap: 10px;
+    align-items: start;
+    text-align: left !important;
+    border: 0 !important;
+    padding: 8px 0;
+    font-size: .88rem;
+  }
+
+  #pendingUsersTable tbody td::before {
+    content: attr(data-label);
+    font-size: .72rem;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: .05em;
+    color: var(--muted);
+  }
+
+  #pendingUsersTable tbody td:first-child {
+    padding-top: 0;
+  }
+
+  #pendingUsersTable tbody td:last-child {
+    padding-bottom: 0;
+  }
+
+  #pendingUsersTable .id-pill,
+  #pendingUsersTable .role-pill,
+  #pendingUsersTable .chip {
+    justify-self: start;
+  }
+
+  #pendingUsersTable .action-btn {
+    width: 100%;
+    justify-content: center;
+    margin-bottom: 6px;
+  }
+}
+
+@media (max-width: 480px) {
+
+  #pendingUsersTable tbody td {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+
+  #pendingUsersTable tbody tr.pending-row {
+    padding: 12px;
+  }
+}
 </style>
 
 <main class="app-content">

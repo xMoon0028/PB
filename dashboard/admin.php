@@ -488,154 +488,570 @@ if (!empty($memCols)) {
 
 <style>
   :root{
-    --bg: #f5f7fb;
-    --card: #ffffff;
-    --border: rgba(15,23,42,.10);
-    --muted: rgba(15,23,42,.58);
-    --text: rgba(15,23,42,.92);
-    --shadow: 0 10px 22px rgba(15,23,42,.06);
-    --radius: 14px;
+    --brand-900:#0f3d2e;
+    --brand-800:#14532d;
+    --brand-700:#166534;
+    --brand-600:#15803d;
+    --brand-500:#16a34a;
+    --brand-100:#dcfce7;
+    --brand-50:#f0fdf4;
+    --ink:#0f172a;
+    --text:#1f2937;
+    --muted:#64748b;
+    --line:#e5e7eb;
+    --line-strong:#d1d5db;
+    --surface:#ffffff;
+    --page:#f6f8fb;
+    --soft:#f8fafc;
+    --shadow-sm:0 8px 20px rgba(15,23,42,.05);
+    --shadow-md:0 18px 40px rgba(15,23,42,.08);
+    --radius:18px;
+    --radius-sm:14px;
   }
 
-  html, body{ background: var(--bg); margin:0; padding:0; }
-  main.page-main{ padding-top: 1px; }
+  *{ box-sizing:border-box; }
 
-  .page-shell{ width:100%; padding: 12px 14px 26px; }
-  .page-wrap{ width:100%; max-width: 1600px; margin:0 auto; }
+  html, body{
+    min-height:100%;
+    margin:0;
+    padding:0;
+    color:var(--text);
+    font-family:Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    background:
+      radial-gradient(circle at top left, rgba(22,163,74,.07), transparent 30%),
+      linear-gradient(180deg, #ffffff 0%, var(--page) 48%, #eef2f7 100%);
+  }
+
+  main.page-main{ padding-top:4px; }
+
+  .page-shell{
+    width:100%;
+    padding:18px 18px 34px;
+  }
+
+  .page-wrap{
+    width:100%;
+    max-width:1600px;
+    margin:0 auto;
+  }
 
   .page-head{
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow);
-    padding: 14px;
+    background:linear-gradient(135deg, rgba(255,255,255,.98), rgba(240,253,244,.88));
+    border:1px solid rgba(22,163,74,.14);
+    border-left:5px solid var(--brand-500);
+    border-radius:calc(var(--radius) + 2px);
+    box-shadow:var(--shadow-md);
+    padding:18px;
+    position:relative;
+    overflow:hidden;
   }
+
+  .page-head::after{
+    content:"";
+    position:absolute;
+    right:-72px;
+    bottom:-80px;
+    width:210px;
+    height:210px;
+    border-radius:999px;
+    background:radial-gradient(circle, rgba(22,163,74,.13), transparent 70%);
+    pointer-events:none;
+  }
+
   .head-row{
     display:flex;
     justify-content:space-between;
-    gap:12px;
+    gap:14px;
     flex-wrap:wrap;
     align-items:flex-start;
+    position:relative;
+    z-index:1;
   }
-  .title{ margin:0; font-weight:800; color: var(--text); font-size: 1.35rem; }
+
+  .title{
+    margin:0;
+    font-weight:900;
+    color:var(--brand-900);
+    font-size:1.55rem;
+    letter-spacing:-.03em;
+  }
+
   .sub{
-    margin-top: 6px;
-    color: var(--muted);
-    font-size: .92rem;
+    margin-top:8px;
+    color:var(--muted);
+    font-size:.92rem;
     display:flex;
-    gap:10px;
+    gap:8px;
     flex-wrap:wrap;
     align-items:center;
   }
 
+  .sub strong{ color:var(--brand-800); font-weight:800; }
+
   .summary{
-    margin-top: 12px;
+    margin-top:16px;
     display:grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 10px;
+    grid-template-columns:repeat(4, minmax(0, 1fr));
+    gap:12px;
+    position:relative;
+    z-index:1;
   }
+
   .sum-card{
-    background: #fff;
-    border: 1px solid rgba(15,23,42,.08);
-    border-radius: 12px;
-    padding: 10px 12px;
-    min-height: 74px;
+    background:rgba(255,255,255,.96);
+    border:1px solid rgba(15,23,42,.08);
+    border-radius:var(--radius-sm);
+    padding:14px;
+    min-height:92px;
+    box-shadow:var(--shadow-sm);
+    transition:transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+    position:relative;
+    overflow:hidden;
   }
-  .sum-k{ font-size:.78rem; color: var(--muted); }
-  .sum-v{ font-weight: 800; color: var(--text); margin-top:2px; font-size: 1.15rem; }
+
+  .sum-card::before{
+    content:"";
+    position:absolute;
+    left:0;
+    top:0;
+    bottom:0;
+    width:4px;
+    background:linear-gradient(180deg, var(--brand-500), var(--brand-700));
+  }
+
+  .sum-card:hover{
+    transform:translateY(-2px);
+    box-shadow:var(--shadow-md);
+    border-color:rgba(22,163,74,.22);
+  }
+
+  .sum-k{
+    color:var(--muted);
+    font-size:.75rem;
+    font-weight:800;
+    text-transform:uppercase;
+    letter-spacing:.07em;
+  }
+
+  .sum-v{
+    margin-top:5px;
+    color:var(--brand-900);
+    font-size:1.32rem;
+    font-weight:900;
+    letter-spacing:-.02em;
+  }
 
   .panel{
-    margin-top: 12px;
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow);
-    padding: 14px;
+    margin-top:14px;
+    background:rgba(255,255,255,.97);
+    border:1px solid rgba(15,23,42,.08);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow-md);
+    padding:16px;
   }
+
   .panel-head{
     display:flex;
     justify-content:space-between;
     align-items:center;
     gap:12px;
     flex-wrap:wrap;
-    margin-bottom: 10px;
+    margin-bottom:14px;
   }
+
   .panel-title{
     margin:0;
-    font-weight:800;
-    color: var(--text);
+    color:var(--brand-900);
+    font-weight:900;
+    letter-spacing:-.01em;
     display:flex;
     align-items:center;
     gap:10px;
   }
-  .panel-title small{ font-weight:600; color: var(--muted); }
 
+  .panel-title i{ color:var(--brand-500); }
+  .panel-title small{ color:var(--muted); font-weight:700; }
+
+  .btn{
+    border-radius:12px;
+    font-weight:800;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    gap:8px;
+    white-space:nowrap;
+    box-shadow:none !important;
+    transition:all .18s ease;
+  }
+
+  .btn-primary{
+    background:linear-gradient(135deg, var(--brand-600), var(--brand-500));
+    border:none;
+  }
+
+  .btn-primary:hover{
+    background:linear-gradient(135deg, var(--brand-700), var(--brand-600));
+    transform:translateY(-1px);
+  }
+
+  .form-control,
   .form-select{
-    height: 38px;
-    border-radius: 10px;
-    border: 1px solid var(--border);
-    box-shadow: none !important;
-    background-color:#fff;
-    background-image: var(--bs-form-select-bg-img);
-    background-repeat:no-repeat;
-    background-position:right .75rem center;
-    background-size:16px 12px;
-    padding-right: 2.25rem;
+    min-height:38px;
+    border-radius:12px;
+    border:1px solid var(--line-strong);
+    color:var(--text);
+    box-shadow:none !important;
+  }
+
+  .form-control:focus,
+  .form-select:focus{
+    border-color:rgba(22,163,74,.45);
+    box-shadow:0 0 0 .2rem rgba(22,163,74,.14) !important;
   }
 
   .chart-grid{
     display:grid;
-    grid-template-columns: 1.4fr 1fr;
-    gap: 12px;
+    grid-template-columns:1.38fr 1fr;
+    gap:14px;
   }
+
   .chart-grid-3{
     display:grid;
-    grid-template-columns: 1fr 1fr 1.2fr;
-    gap: 12px;
-    margin-top: 12px;
+    grid-template-columns:1fr 1fr 1.18fr;
+    gap:14px;
+    margin-top:14px;
   }
 
   .chart-card{
-    background: #fff;
-    border: 1px solid rgba(15,23,42,.08);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow);
-    padding: 14px;
+    background:linear-gradient(180deg, #ffffff 0%, #fbfdfc 100%);
+    border:1px solid rgba(15,23,42,.08);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow-sm);
+    padding:15px;
     overflow:hidden;
+    transition:transform .18s ease, box-shadow .18s ease, border-color .18s ease;
   }
+
+  .chart-card:hover{
+    transform:translateY(-2px);
+    box-shadow:var(--shadow-md);
+    border-color:rgba(22,163,74,.22);
+  }
+
   .chart-head{
     display:flex;
     justify-content:space-between;
     align-items:flex-start;
     gap:12px;
     flex-wrap:wrap;
-    margin-bottom: 10px;
+    margin-bottom:12px;
+    padding-bottom:10px;
+    border-bottom:1px solid var(--line);
   }
-  .chart-title{ font-weight: 800; color: var(--text); margin:0; }
-  .chart-sub{ color: var(--muted); font-size: .86rem; }
-  .chart-box{ height: 320px; }
-  .chart-box-sm{ height: 260px; }
+
+  .chart-title{
+    margin:0;
+    color:var(--ink);
+    font-size:1rem;
+    font-weight:900;
+    letter-spacing:-.01em;
+  }
+
+  .chart-sub{
+    margin-top:3px;
+    color:var(--muted);
+    font-size:.86rem;
+  }
+
+  .chart-box{ height:330px; }
+  .chart-box-sm{ height:270px; }
 
   .range-chip{
-    display:inline-flex; align-items:center; gap:8px;
-    padding:.25rem .6rem;
+    display:inline-flex;
+    align-items:center;
+    gap:8px;
+    margin-top:6px;
+    margin-right:5px;
+    padding:6px 10px;
     border-radius:999px;
-    border:1px solid rgba(15,23,42,.12);
-    background: rgba(15,23,42,.03);
-    font-weight: 800;
-    font-size: .78rem;
-    color: var(--text);
-    white-space: nowrap;
+    border:1px solid rgba(22,163,74,.16);
+    background:var(--brand-50);
+    color:var(--brand-900);
+    font-weight:800;
+    font-size:.76rem;
+    white-space:nowrap;
   }
 
-  @media (max-width: 992px){
-    .summary{ grid-template-columns: 1fr 1fr; }
-    .chart-grid, .chart-grid-3{ grid-template-columns: 1fr; }
-    .chart-box{ height: 300px; }
+  .birthday-day{
+    background:var(--soft);
+    border:1px solid var(--line);
+    border-radius:14px;
+    padding:12px;
+    height:100%;
   }
-  @media (max-width: 576px){
-    .summary{ grid-template-columns: 1fr; }
+
+  .birthday-day-title{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    margin-bottom:8px;
+    font-weight:900;
+    color:var(--brand-900);
   }
+
+  .birthday-list{
+    list-style:none;
+    margin:0;
+    padding:0;
+  }
+
+  .birthday-list li{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:8px 9px;
+    margin-bottom:7px;
+    border-radius:10px;
+    background:#fff;
+    border:1px solid var(--line);
+    color:var(--text);
+  }
+
+  .birthday-list li::before{
+    content:"";
+    width:9px;
+    height:9px;
+    border-radius:999px;
+    background:var(--brand-500);
+    flex:0 0 9px;
+  }
+
+  .empty-state{
+    color:var(--muted);
+    background:#fff;
+    border:1px dashed var(--line-strong);
+    border-radius:12px;
+    padding:12px;
+    text-align:center;
+  }
+
+  .alert-warning{
+    background:#fffbea;
+    border:1px solid #fde68a;
+    color:#854d0e;
+    border-radius:12px;
+  }
+
+  .alert-light{
+    border-radius:12px;
+  }
+
+  .text-muted{ color:var(--muted) !important; }
+
+  @media (max-width:1200px){
+    .chart-grid-3{ grid-template-columns:1fr; }
+  }
+
+  @media (max-width:992px){
+    .summary{ grid-template-columns:1fr 1fr; }
+    .chart-grid{ grid-template-columns:1fr; }
+    .chart-box{ height:300px; }
+  }
+
+  @media (max-width:576px){
+    .page-shell{ padding:14px 12px 28px; }
+    .summary{ grid-template-columns:1fr; }
+    .title{ font-size:1.28rem; }
+    .panel, .page-head{ padding:14px; }
+    .chart-head{ align-items:flex-start; }
+    .form-control, .form-select, .btn{ width:100%; }
+    form.d-flex{ width:100%; flex-direction:column; align-items:stretch !important; }
+  }
+  /* Mobile responsiveness fixes */
+img,
+canvas,
+table {
+  max-width: 100%;
+}
+
+.page-shell {
+  overflow-x: hidden;
+}
+
+.chart-card,
+.panel,
+.sum-card {
+  min-width: 0;
+}
+
+.chart-head,
+.head-row,
+.panel > .d-flex {
+  min-width: 0;
+}
+
+.chart-head > div,
+.head-row > div {
+  min-width: 0;
+}
+
+.chart-grid,
+.chart-grid-3 {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.table-card {
+  overflow-x: auto;
+}
+
+.table-responsive {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (max-width: 992px) {
+  .chart-grid,
+  .chart-grid-3 {
+    grid-template-columns: 1fr;
+  }
+
+  .summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .chart-head {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .chart-head form,
+  .chart-head .d-flex {
+    width: 100%;
+  }
+}
+
+@media (max-width: 768px) {
+  .page-shell {
+    padding: 12px 10px 24px;
+  }
+
+  .page-head,
+  .panel {
+    padding: 13px;
+    border-radius: 16px;
+  }
+
+  .summary {
+    grid-template-columns: 1fr;
+  }
+
+  .title {
+    font-size: 1.35rem;
+  }
+
+  .sub {
+    display: grid;
+    grid-template-columns: 1fr;
+    width: 100%;
+  }
+
+  .badge-soft {
+    width: 100%;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .section-title {
+    font-size: .95rem;
+  }
+
+  .chart-head form {
+    display: grid !important;
+    grid-template-columns: 1fr;
+  }
+
+  .chart-head form .form-control,
+  .chart-head form .form-select,
+  .chart-head form .btn,
+  .chart-head select,
+  #memberTrendMode,
+  #addressMode {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  .chart-box {
+    height: 260px;
+  }
+
+  .chart-box-sm {
+    height: 235px;
+  }
+
+  .birthday-list li {
+    align-items: flex-start;
+  }
+
+  .table {
+    min-width: 620px;
+  }
+}
+
+@media (max-width: 480px) {
+  .page-shell {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+
+  .page-head,
+  .panel,
+  .chart-card {
+    padding: 11px;
+  }
+
+  .sum-v {
+    font-size: 1.35rem;
+  }
+
+  .sum-k {
+    font-size: .68rem;
+  }
+
+  .chart-title {
+    font-size: .92rem;
+  }
+
+  .chart-sub {
+    font-size: .78rem;
+  }
+
+  .chart-box {
+    height: 240px;
+  }
+
+  .chart-box-sm {
+    height: 220px;
+  }
+
+  .mini-stat {
+    width: 100%;
+    border-radius: 12px;
+  }
+
+  .btn,
+  .form-control,
+  .form-select {
+    font-size: .85rem;
+  }
+
+  .table thead th,
+  .table tbody td {
+    padding: 10px;
+    font-size: .84rem;
+  }
+}
 </style>
 </head>
 
@@ -649,7 +1065,7 @@ if (!empty($memCols)) {
       <div class="page-head">
         <div class="head-row">
           <div>
-            <h2 class="title">Dashboard</h2>
+            <h2 class="title">Admin Dashboard</h2>
             <div class="sub">
               Reporting Range: <strong><?= h($rangeTitle) ?></strong>
               • Total Members: <strong><?= number_format((int)$total_members) ?></strong>
@@ -803,13 +1219,12 @@ if (!empty($memCols)) {
               <?php else: ?>
                 <div class="row g-3">
                   <div class="col-lg-4">
-                    <div class="p-2">
-                      <div class="fw-bold mb-1">Yesterday</div>
-                      <div class="text-muted small mb-2">Count: <strong><?= count($birthdays['yesterday']) ?></strong></div>
+                    <div class="birthday-day">
+                      <div class="birthday-day-title"><span>Yesterday</span><span class="text-muted small">Count: <strong><?= count($birthdays['yesterday']) ?></strong></span></div>
                       <?php if (!$birthdays['yesterday']): ?>
-                        <div class="text-muted">No birthdays yesterday.</div>
+                        <div class="empty-state">No birthdays yesterday.</div>
                       <?php else: ?>
-                        <ul class="mb-0 ps-3">
+                        <ul class="birthday-list">
                           <?php foreach ($birthdays['yesterday'] as $b): ?>
                             <li><?= h($b['name']) ?></li>
                           <?php endforeach; ?>
@@ -819,13 +1234,12 @@ if (!empty($memCols)) {
                   </div>
 
                   <div class="col-lg-4">
-                    <div class="p-2">
-                      <div class="fw-bold mb-1">Today</div>
-                      <div class="text-muted small mb-2">Count: <strong><?= count($birthdays['today']) ?></strong></div>
+                    <div class="birthday-day">
+                      <div class="birthday-day-title"><span>Today</span><span class="text-muted small">Count: <strong><?= count($birthdays['today']) ?></strong></span></div>
                       <?php if (!$birthdays['today']): ?>
-                        <div class="text-muted">No birthdays today.</div>
+                        <div class="empty-state">No birthdays today.</div>
                       <?php else: ?>
-                        <ul class="mb-0 ps-3">
+                        <ul class="birthday-list">
                           <?php foreach ($birthdays['today'] as $b): ?>
                             <li><?= h($b['name']) ?></li>
                           <?php endforeach; ?>
@@ -835,13 +1249,12 @@ if (!empty($memCols)) {
                   </div>
 
                   <div class="col-lg-4">
-                    <div class="p-2">
-                      <div class="fw-bold mb-1">Tomorrow</div>
-                      <div class="text-muted small mb-2">Count: <strong><?= count($birthdays['tomorrow']) ?></strong></div>
+                    <div class="birthday-day">
+                      <div class="birthday-day-title"><span>Tomorrow</span><span class="text-muted small">Count: <strong><?= count($birthdays['tomorrow']) ?></strong></span></div>
                       <?php if (!$birthdays['tomorrow']): ?>
-                        <div class="text-muted">No birthdays tomorrow.</div>
+                        <div class="empty-state">No birthdays tomorrow.</div>
                       <?php else: ?>
-                        <ul class="mb-0 ps-3">
+                        <ul class="birthday-list">
                           <?php foreach ($birthdays['tomorrow'] as $b): ?>
                             <li><?= h($b['name']) ?></li>
                           <?php endforeach; ?>
@@ -947,6 +1360,25 @@ const cityCounts  = <?= json_encode($cityCounts) ?>;
 const brgyLabels  = <?= json_encode($brgyLabels) ?>;
 const brgyCounts  = <?= json_encode($brgyCounts) ?>;
 
+
+const chartFontColor = '#1f2937';
+const chartGridColor = 'rgba(15, 23, 42, 0.08)';
+const brandMain = '#16a34a';
+const brandDark = '#166534';
+const brandSoft = 'rgba(22, 163, 74, 0.18)';
+const neutral = '#64748b';
+const neutralSoft = 'rgba(100, 116, 139, 0.12)';
+
+Chart.defaults.color = chartFontColor;
+Chart.defaults.font.family = 'Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+
+function peso(value){
+  return '₱ ' + Number(value || 0).toLocaleString(undefined, {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2
+  });
+}
+
 // ✅ Donations comparison chart
 (function(){
   const el = document.getElementById('donationCompareChart');
@@ -960,18 +1392,31 @@ const brgyCounts  = <?= json_encode($brgyCounts) ?>;
         {
           label: 'Current Period',
           data: donationCompareCurrent,
-          borderWidth: 2,
-          tension: 0.25,
+          borderColor: brandMain,
+          backgroundColor: brandSoft,
+          borderWidth: 3,
+          tension: 0.35,
           fill: true,
-          pointRadius: 2
+          pointRadius: 3,
+          pointHoverRadius: 5,
+          pointBackgroundColor: brandMain,
+          pointBorderColor: '#ffffff',
+          pointBorderWidth: 2
         },
         {
           label: 'Previous Period',
           data: donationComparePrev,
+          borderColor: neutral,
+          backgroundColor: neutralSoft,
           borderWidth: 2,
-          tension: 0.25,
+          tension: 0.35,
           fill: false,
-          pointRadius: 2
+          pointRadius: 2,
+          pointHoverRadius: 4,
+          pointBackgroundColor: neutral,
+          pointBorderColor: '#ffffff',
+          pointBorderWidth: 2,
+          borderDash: [6, 5]
         }
       ]
     },
@@ -979,17 +1424,25 @@ const brgyCounts  = <?= json_encode($brgyCounts) ?>;
       responsive: true,
       maintainAspectRatio: false,
       plugins: {
-        legend: { position: 'bottom' },
+        legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 10, padding: 18 } },
         tooltip: {
           callbacks: {
             label: function(ctx){
               const v = Number(ctx.raw || 0);
-              return ` ${ctx.dataset.label}: ₱ ${v.toLocaleString(undefined,{minimumFractionDigits:2,maximumFractionDigits:2})}`;
+              return ` ${ctx.dataset.label}: ${peso(v)}`;
             }
           }
         }
       },
-      scales: { y: { beginAtZero: true, title: { display: true, text: 'Amount (₱)' } } }
+      scales: {
+        x: { grid: { display: false } },
+        y: {
+          beginAtZero: true,
+          grid: { color: chartGridColor },
+          ticks: { callback: function(value){ return '₱ ' + Number(value).toLocaleString(); } },
+          title: { display: true, text: 'Amount (₱)', font: { weight: '700' } }
+        }
+      }
     }
   });
 })();
@@ -1014,17 +1467,26 @@ const brgyCounts  = <?= json_encode($brgyCounts) ?>;
       datasets: [{
         label: datasets.all.label,
         data: datasets.all.data,
-        borderWidth: 2,
-        tension: 0.25,
+        borderColor: brandMain,
+        backgroundColor: brandSoft,
+        borderWidth: 3,
+        tension: 0.35,
         fill: true,
-        pointRadius: 2
+        pointRadius: 3,
+        pointHoverRadius: 5,
+        pointBackgroundColor: brandMain,
+        pointBorderColor: '#ffffff',
+        pointBorderWidth: 2
       }]
     },
     options: {
       responsive: true,
       maintainAspectRatio: false,
-      plugins: { legend: { position: 'bottom' } },
-      scales: { y: { beginAtZero: true, ticks: { precision: 0 }, title: { display: true, text: 'Members' } } }
+      plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 10, padding: 18 } } },
+      scales: {
+        x: { grid: { display: false } },
+        y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: chartGridColor }, title: { display: true, text: 'Members', font: { weight: '700' } } }
+      }
     }
   });
 
@@ -1049,8 +1511,8 @@ const brgyCounts  = <?= json_encode($brgyCounts) ?>;
 
   new Chart(el, {
     type: 'doughnut',
-    data: { labels: sexLabels, datasets: [{ data: sexCounts, borderWidth: 1 }] },
-    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+    data: { labels: sexLabels, datasets: [{ data: sexCounts, backgroundColor: ['#16a34a', '#166534', '#64748b', '#0f172a', '#dcfce7'], borderColor: '#ffffff', borderWidth: 3, hoverOffset: 6 }] },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 10, padding: 16 } } } }
   });
 })();
 
@@ -1061,8 +1523,8 @@ const brgyCounts  = <?= json_encode($brgyCounts) ?>;
 
   new Chart(el, {
     type: 'doughnut',
-    data: { labels: civilLabels, datasets: [{ data: civilCounts, borderWidth: 1 }] },
-    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+    data: { labels: civilLabels, datasets: [{ data: civilCounts, backgroundColor: ['#15803d', '#16a34a', '#64748b', '#0f172a', '#dcfce7', '#d1d5db'], borderColor: '#ffffff', borderWidth: 3, hoverOffset: 6 }] },
+    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 10, padding: 16 } } } }
   });
 })();
 
@@ -1088,11 +1550,11 @@ const brgyCounts  = <?= json_encode($brgyCounts) ?>;
 
   const chart = new Chart(el, {
     type: 'bar',
-    data: { labels: init.labels, datasets: [{ label: 'Members', data: init.data, borderWidth: 1 }] },
+    data: { labels: init.labels, datasets: [{ label: 'Members', data: init.data, backgroundColor: 'rgba(22, 163, 74, 0.78)', borderColor: '#166534', borderWidth: 1.5, borderRadius: 8, maxBarThickness: 36 }] },
     options: {
       responsive: true,
       maintainAspectRatio: false,
-      plugins: { legend: { position: 'bottom' } },
+      plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 10, padding: 16 } } },
       scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
     }
   });

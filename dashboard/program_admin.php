@@ -517,156 +517,315 @@ if ($hasChampions) {
 
 <style>
   :root{
-    --bg: #f5f7fb;
-    --card: #ffffff;
-    --border: rgba(15,23,42,.10);
-    --muted: rgba(15,23,42,.58);
-    --text: rgba(15,23,42,.92);
-    --shadow: 0 10px 22px rgba(15,23,42,.06);
-    --radius: 14px;
+    --green-900:#0f3d2e;
+    --green-800:#14532d;
+    --green-700:#166534;
+    --green-600:#15803d;
+    --green-500:#16a34a;
+    --green-100:#dcfce7;
+    --green-50:#f0fdf4;
+    --ink:#111827;
+    --muted:#6b7280;
+    --line:#e5e7eb;
+    --line-dark:#d1d5db;
+    --card:#ffffff;
+    --bg:#f6f8f7;
+    --shadow-sm:0 6px 18px rgba(15,23,42,.05);
+    --shadow-md:0 16px 34px rgba(15,23,42,.08);
+    --radius:18px;
+    --radius-sm:14px;
   }
 
-  html, body{ background: var(--bg); margin:0; padding:0; }
-  main.page-main{ padding-top: 1px; }
+  html,body{
+    margin:0;
+    padding:0;
+    color:var(--ink);
+    font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+    background:
+      radial-gradient(circle at top left, rgba(22,163,74,.08), transparent 28%),
+      linear-gradient(180deg,#fbfdfc 0%,var(--bg) 100%);
+  }
 
-  .page-shell{ width:100%; padding: 12px 14px 26px; }
-  .page-wrap{ width:100%; max-width: 1600px; margin:0 auto; }
+  main.page-main{padding-top:4px;}
+  .page-shell{width:100%;padding:18px 18px 34px;}
+  .page-wrap{width:100%;max-width:1600px;margin:0 auto;}
+
+  .page-head,.panel,.chart-card,.sum-card{
+    background:rgba(255,255,255,.96);
+    border:1px solid rgba(17,24,39,.08);
+    box-shadow:var(--shadow-sm);
+  }
 
   .page-head{
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow);
-    padding: 14px;
-  }
-  .head-row{
-    display:flex;
-    justify-content:space-between;
-    gap:12px;
-    flex-wrap:wrap;
-    align-items:flex-start;
-  }
-  .title{ margin:0; font-weight:800; color: var(--text); font-size: 1.35rem; }
-  .sub{
-    margin-top: 6px;
-    color: var(--muted);
-    font-size: .92rem;
-    display:flex;
-    gap:10px;
-    flex-wrap:wrap;
-    align-items:center;
-  }
-  .btn{ border-radius: 10px; font-weight: 700; display:inline-flex; align-items:center; gap: 8px; white-space: nowrap; }
-  .btn-sm{ border-radius: 10px; }
-
-  .summary{
-    margin-top: 12px;
-    display:grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 10px;
-  }
-  .sum-card{
-    background: #fff;
-    border: 1px solid rgba(15,23,42,.08);
-    border-radius: 12px;
-    padding: 10px 12px;
-    min-height: 74px;
-  }
-  .sum-k{ font-size:.78rem; color: var(--muted); }
-  .sum-v{ font-weight: 800; color: var(--text); margin-top:2px; font-size: 1.15rem; }
-
-  .panel{
-    margin-top: 12px;
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow);
-    padding: 14px;
-  }
-  .panel-head{
-    display:flex;
-    justify-content:space-between;
-    align-items:center;
-    gap:12px;
-    flex-wrap:wrap;
-    margin-bottom: 10px;
-  }
-  .panel-title{
-    margin:0;
-    font-weight:800;
-    color: var(--text);
-    display:flex;
-    align-items:center;
-    gap:10px;
-  }
-  .panel-title small{ font-weight:600; color: var(--muted); }
-
-  .form-select{
-    height: 38px;
-    border-radius: 10px;
-    border: 1px solid var(--border);
-    box-shadow: none !important;
-    background-color:#fff;
-    background-image: var(--bs-form-select-bg-img);
-    background-repeat:no-repeat;
-    background-position:right .75rem center;
-    background-size:16px 12px;
-    padding-right: 2.25rem;
-  }
-
-  .chart-grid{
-    display:grid;
-    grid-template-columns: 1.4fr 1fr;
-    gap: 12px;
-  }
-  .chart-grid-3{
-    display:grid;
-    grid-template-columns: 1fr 1fr 1.2fr;
-    gap: 12px;
-    margin-top: 12px;
-  }
-
-  .chart-card{
-    background: #fff;
-    border: 1px solid rgba(15,23,42,.08);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow);
-    padding: 14px;
+    border-radius:20px;
+    border-left:6px solid var(--green-500);
+    padding:18px;
+    position:relative;
     overflow:hidden;
   }
-  .chart-head{
+  .page-head:after{
+    content:"";
+    position:absolute;
+    right:-70px;
+    bottom:-80px;
+    width:220px;
+    height:220px;
+    background:radial-gradient(circle,rgba(22,163,74,.12),transparent 68%);
+    pointer-events:none;
+  }
+
+  .head-row,.panel-head,.chart-head{
     display:flex;
     justify-content:space-between;
     align-items:flex-start;
-    gap:12px;
+    gap:14px;
     flex-wrap:wrap;
-    margin-bottom: 10px;
   }
-  .chart-title{ font-weight: 800; color: var(--text); margin:0; }
-  .chart-sub{ color: var(--muted); font-size: .86rem; }
-  .chart-box{ height: 320px; }
-  .chart-box-sm{ height: 260px; }
 
-  .range-chip{
-    display:inline-flex; align-items:center; gap:8px;
-    padding:.25rem .6rem;
+  .title{margin:0;font-size:1.5rem;font-weight:900;letter-spacing:-.025em;color:var(--green-900);}
+  .sub{margin-top:9px;color:var(--muted);font-size:.92rem;display:flex;gap:10px;flex-wrap:wrap;align-items:center;}
+  .sub strong{color:var(--green-800);}
+
+  .range-chip,.metric-chip{
+    display:inline-flex;
+    align-items:center;
+    gap:7px;
+    padding:6px 10px;
     border-radius:999px;
-    border:1px solid rgba(15,23,42,.12);
-    background: rgba(15,23,42,.03);
-    font-weight: 800;
-    font-size: .78rem;
-    color: var(--text);
-    white-space: nowrap;
+    background:var(--green-50);
+    border:1px solid rgba(22,163,74,.18);
+    color:var(--green-900);
+    font-size:.78rem;
+    font-weight:800;
+    white-space:nowrap;
   }
 
-  @media (max-width: 992px){
-    .summary{ grid-template-columns: 1fr 1fr; }
-    .chart-grid, .chart-grid-3{ grid-template-columns: 1fr; }
-    .chart-box{ height: 300px; }
+  .summary{margin-top:16px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;}
+  .sum-card{border-radius:var(--radius-sm);padding:14px 14px 13px;min-height:92px;position:relative;overflow:hidden;transition:.18s ease;}
+  .sum-card:before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(180deg,var(--green-500),var(--green-700));}
+  .sum-card:hover,.chart-card:hover{transform:translateY(-2px);box-shadow:var(--shadow-md);border-color:rgba(22,163,74,.24);}
+  .sum-k{font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em;font-weight:800;}
+  .sum-v{font-weight:900;color:var(--green-800);margin-top:6px;font-size:1.28rem;letter-spacing:-.02em;}
+
+  .panel{margin-top:14px;border-radius:var(--radius);padding:16px;border-top:4px solid var(--green-500);box-shadow:var(--shadow-md);}
+  .panel-head{margin-bottom:14px;align-items:center;}
+  .panel-title{margin:0;font-weight:900;color:var(--green-900);display:flex;align-items:center;gap:10px;letter-spacing:-.01em;}
+  .panel-title i{color:var(--green-500);}
+  .panel-title small{font-weight:700;color:var(--muted);}
+
+  .chart-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:14px;}
+  .chart-grid-3{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:14px;margin-top:14px;}
+  .chart-card{border-radius:var(--radius);padding:15px;overflow:hidden;transition:.18s ease;}
+  .chart-head{margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--line);align-items:center;}
+  .chart-title{font-weight:900;color:var(--ink);margin:0;font-size:1rem;letter-spacing:-.01em;}
+  .chart-sub{color:var(--muted);font-size:.86rem;margin-top:4px;display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+  .chart-box{height:325px;}
+  .chart-box-sm{height:265px;}
+
+  .btn{border-radius:12px;font-weight:800;display:inline-flex;align-items:center;gap:8px;white-space:nowrap;box-shadow:none!important;}
+  .btn-primary{background:linear-gradient(135deg,var(--green-600),var(--green-500));border:none;color:#fff;}
+  .btn-primary:hover{background:linear-gradient(135deg,var(--green-700),var(--green-600));transform:translateY(-1px);}
+  .form-control,.form-select{border-radius:12px;border:1px solid var(--line-dark);min-height:38px;color:var(--ink);box-shadow:none!important;}
+  .form-control:focus,.form-select:focus{border-color:rgba(22,163,74,.5);box-shadow:0 0 0 .2rem rgba(22,163,74,.14)!important;}
+  .form-select{background-color:#fff;background-image:var(--bs-form-select-bg-img);background-repeat:no-repeat;background-position:right .75rem center;background-size:16px 12px;padding-right:2.25rem;}
+  .alert-warning{background:#fffbea;border:1px solid #fde68a;color:#854d0e;border-radius:12px;}
+  .text-muted{color:var(--muted)!important;}
+
+  .birthday-card{background:#f9fafb;border:1px solid var(--line);border-radius:14px;padding:12px;height:100%;}
+  .birthday-list{list-style:none;margin:0;padding:0;}
+  .birthday-list li{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;background:#fff;border:1px solid var(--line);margin-bottom:8px;}
+  .birthday-dot{width:10px;height:10px;border-radius:50%;background:var(--green-500);flex:0 0 10px;}
+  .simple-list{list-style:none;margin:0;padding:0;}
+  .simple-list li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);}
+  .simple-list li:last-child{border-bottom:0;}
+
+  @media (max-width:1200px){.chart-grid-3{grid-template-columns:1fr;}}
+  @media (max-width:992px){.summary{grid-template-columns:1fr 1fr;}.chart-grid{grid-template-columns:1fr;}.chart-box{height:300px;}}
+  @media (max-width:576px){.page-shell{padding:14px 12px 28px;}.summary{grid-template-columns:1fr;}.title{font-size:1.3rem;}.chart-head{align-items:flex-start;}.d-flex[method],form.d-flex{width:100%;}.form-control[style],.form-select[style]{width:100%!important;min-width:0!important;}}
+/* Mobile responsiveness fixes */
+img,
+canvas,
+table {
+  max-width: 100%;
+}
+
+.page-shell {
+  overflow-x: hidden;
+}
+
+.chart-card,
+.panel,
+.sum-card {
+  min-width: 0;
+}
+
+.chart-head,
+.head-row,
+.panel > .d-flex {
+  min-width: 0;
+}
+
+.chart-head > div,
+.head-row > div {
+  min-width: 0;
+}
+
+.chart-grid,
+.chart-grid-3 {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.table-card {
+  overflow-x: auto;
+}
+
+.table-responsive {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+@media (max-width: 992px) {
+  .chart-grid,
+  .chart-grid-3 {
+    grid-template-columns: 1fr;
   }
-  @media (max-width: 576px){
-    .summary{ grid-template-columns: 1fr; }
+
+  .summary {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
+  .chart-head {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .chart-head form,
+  .chart-head .d-flex {
+    width: 100%;
+  }
+}
+
+@media (max-width: 768px) {
+  .page-shell {
+    padding: 12px 10px 24px;
+  }
+
+  .page-head,
+  .panel {
+    padding: 13px;
+    border-radius: 16px;
+  }
+
+  .summary {
+    grid-template-columns: 1fr;
+  }
+
+  .title {
+    font-size: 1.35rem;
+  }
+
+  .sub {
+    display: grid;
+    grid-template-columns: 1fr;
+    width: 100%;
+  }
+
+  .badge-soft {
+    width: 100%;
+    justify-content: center;
+    text-align: center;
+  }
+
+  .section-title {
+    font-size: .95rem;
+  }
+
+  .chart-head form {
+    display: grid !important;
+    grid-template-columns: 1fr;
+  }
+
+  .chart-head form .form-control,
+  .chart-head form .form-select,
+  .chart-head form .btn,
+  .chart-head select,
+  #memberTrendMode,
+  #addressMode {
+    width: 100% !important;
+    min-width: 0 !important;
+  }
+
+  .chart-box {
+    height: 260px;
+  }
+
+  .chart-box-sm {
+    height: 235px;
+  }
+
+  .birthday-list li {
+    align-items: flex-start;
+  }
+
+  .table {
+    min-width: 620px;
+  }
+}
+
+@media (max-width: 480px) {
+  .page-shell {
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+
+  .page-head,
+  .panel,
+  .chart-card {
+    padding: 11px;
+  }
+
+  .sum-v {
+    font-size: 1.35rem;
+  }
+
+  .sum-k {
+    font-size: .68rem;
+  }
+
+  .chart-title {
+    font-size: .92rem;
+  }
+
+  .chart-sub {
+    font-size: .78rem;
+  }
+
+  .chart-box {
+    height: 240px;
+  }
+
+  .chart-box-sm {
+    height: 220px;
+  }
+
+  .mini-stat {
+    width: 100%;
+    border-radius: 12px;
+  }
+
+  .btn,
+  .form-control,
+  .form-select {
+    font-size: .85rem;
+  }
+
+  .table thead th,
+  .table tbody td {
+    padding: 10px;
+    font-size: .84rem;
+  }
+}
 </style>
 </head>
 
@@ -680,10 +839,10 @@ if ($hasChampions) {
       <div class="page-head">
         <div class="head-row">
           <div>
-            <h2 class="title">Dashboard</h2>
+            <h2 class="title">Program Admin Dashboard</h2>
             <div class="sub">
-              Reporting Range: <strong><?= h($rangeTitle) ?></strong>
-              • Total Members: <strong><?= number_format((int)$total_members) ?></strong>
+              <span class="metric-chip"><i class="fa fa-calendar"></i> Reporting Range: <strong><?= h($rangeTitle) ?></strong></span>
+              <span class="metric-chip"><i class="fa fa-users"></i> Total Members: <strong><?= number_format((int)$total_members) ?></strong></span>
             </div>
           </div>
         </div>
@@ -730,7 +889,7 @@ if ($hasChampions) {
             <small>Donations + Members</small>
           </h5>
 
-          <form method="get" class="d-flex align-items-center gap-2">
+          <form method="get" class="d-flex align-items-center gap-2 flex-wrap">
             <!-- keep donation date range in the URL when changing group_by -->
             <input type="hidden" name="don_from" value="<?= h($don_from) ?>">
             <input type="hidden" name="don_to" value="<?= h($don_to) ?>">
@@ -757,7 +916,7 @@ if ($hasChampions) {
                 </div>
               </div>
 
-              <form method="get" class="d-flex align-items-center gap-2">
+              <form method="get" class="d-flex align-items-center gap-2 flex-wrap">
                 <input type="hidden" name="group_by" value="<?= h($group_by) ?>">
                 <input type="hidden" name="addr_mode" value="<?= h($addrMode) ?>">
 
@@ -835,15 +994,15 @@ if ($hasChampions) {
               <?php else: ?>
                 <div class="row g-3">
                   <div class="col-lg-4">
-                    <div class="p-2">
+                    <div class="birthday-card">
                       <div class="fw-bold mb-1">Yesterday</div>
                       <div class="text-muted small mb-2">Count: <strong><?= count($birthdays['yesterday']) ?></strong></div>
                       <?php if (!$birthdays['yesterday']): ?>
                         <div class="text-muted">No birthdays yesterday.</div>
                       <?php else: ?>
-                        <ul class="mb-0 ps-3">
+                        <ul class="birthday-list">
                           <?php foreach ($birthdays['yesterday'] as $b): ?>
-                            <li><?= h($b['name']) ?></li>
+                            <li><span class="birthday-dot"></span><span><?= h($b['name']) ?></span></li>
                           <?php endforeach; ?>
                         </ul>
                       <?php endif; ?>
@@ -851,15 +1010,15 @@ if ($hasChampions) {
                   </div>
 
                   <div class="col-lg-4">
-                    <div class="p-2">
+                    <div class="birthday-card">
                       <div class="fw-bold mb-1">Today</div>
                       <div class="text-muted small mb-2">Count: <strong><?= count($birthdays['today']) ?></strong></div>
                       <?php if (!$birthdays['today']): ?>
                         <div class="text-muted">No birthdays today.</div>
                       <?php else: ?>
-                        <ul class="mb-0 ps-3">
+                        <ul class="birthday-list">
                           <?php foreach ($birthdays['today'] as $b): ?>
-                            <li><?= h($b['name']) ?></li>
+                            <li><span class="birthday-dot"></span><span><?= h($b['name']) ?></span></li>
                           <?php endforeach; ?>
                         </ul>
                       <?php endif; ?>
@@ -867,15 +1026,15 @@ if ($hasChampions) {
                   </div>
 
                   <div class="col-lg-4">
-                    <div class="p-2">
+                    <div class="birthday-card">
                       <div class="fw-bold mb-1">Tomorrow</div>
                       <div class="text-muted small mb-2">Count: <strong><?= count($birthdays['tomorrow']) ?></strong></div>
                       <?php if (!$birthdays['tomorrow']): ?>
                         <div class="text-muted">No birthdays tomorrow.</div>
                       <?php else: ?>
-                        <ul class="mb-0 ps-3">
+                        <ul class="birthday-list">
                           <?php foreach ($birthdays['tomorrow'] as $b): ?>
-                            <li><?= h($b['name']) ?></li>
+                            <li><span class="birthday-dot"></span><span><?= h($b['name']) ?></span></li>
                           <?php endforeach; ?>
                         </ul>
                       <?php endif; ?>
@@ -1042,6 +1201,14 @@ const cityCounts  = <?= json_encode($cityCounts) ?>;
 const brgyLabels  = <?= json_encode($brgyLabels) ?>;
 const brgyCounts  = <?= json_encode($brgyCounts) ?>;
 
+const chartFontColor = '#111827';
+const chartGridColor = 'rgba(17, 24, 39, 0.08)';
+const greenMain = '#16a34a';
+const greenDark = '#166534';
+const grayLine = '#6b7280';
+Chart.defaults.color = chartFontColor;
+Chart.defaults.font.family = 'Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+
 // ✅ Donations comparison chart
 (function(){
   const el = document.getElementById('donationCompareChart');
@@ -1055,18 +1222,30 @@ const brgyCounts  = <?= json_encode($brgyCounts) ?>;
         {
           label: 'Current Period',
           data: donationCompareCurrent,
-          borderWidth: 2,
-          tension: 0.25,
+          borderColor: greenMain,
+          backgroundColor: 'rgba(22, 163, 74, 0.16)',
+          borderWidth: 3,
+          tension: 0.35,
           fill: true,
-          pointRadius: 2
+          pointRadius: 3,
+          pointHoverRadius: 5,
+          pointBackgroundColor: greenMain,
+          pointBorderColor: '#ffffff',
+          pointBorderWidth: 2
         },
         {
           label: 'Previous Period',
           data: donationComparePrev,
+          borderColor: grayLine,
           borderWidth: 2,
-          tension: 0.25,
+          tension: 0.35,
           fill: false,
-          pointRadius: 2
+          pointRadius: 2,
+          pointHoverRadius: 4,
+          pointBackgroundColor: grayLine,
+          pointBorderColor: '#ffffff',
+          pointBorderWidth: 2,
+          borderDash: [6,5]
         }
       ]
     },
@@ -1074,7 +1253,7 @@ const brgyCounts  = <?= json_encode($brgyCounts) ?>;
       responsive: true,
       maintainAspectRatio: false,
       plugins: {
-        legend: { position: 'bottom' },
+        legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 10, padding: 18 } },
         tooltip: {
           callbacks: {
             label: function(ctx){
@@ -1084,7 +1263,7 @@ const brgyCounts  = <?= json_encode($brgyCounts) ?>;
           }
         }
       },
-      scales: { y: { beginAtZero: true, title: { display: true, text: 'Amount (₱)' } } }
+      scales: { x: { grid: { display: false } }, y: { beginAtZero: true, grid: { color: chartGridColor }, title: { display: true, text: 'Amount (₱)', font: { weight: '700' } } } }
     }
   });
 })();
@@ -1109,17 +1288,23 @@ const brgyCounts  = <?= json_encode($brgyCounts) ?>;
       datasets: [{
         label: datasets.all.label,
         data: datasets.all.data,
-        borderWidth: 2,
-        tension: 0.25,
+        borderColor: greenMain,
+        backgroundColor: 'rgba(22, 163, 74, 0.14)',
+        borderWidth: 3,
+        tension: 0.35,
         fill: true,
-        pointRadius: 2
+        pointRadius: 3,
+        pointHoverRadius: 5,
+        pointBackgroundColor: greenMain,
+        pointBorderColor: '#ffffff',
+        pointBorderWidth: 2
       }]
     },
     options: {
       responsive: true,
       maintainAspectRatio: false,
-      plugins: { legend: { position: 'bottom' } },
-      scales: { y: { beginAtZero: true, ticks: { precision: 0 }, title: { display: true, text: 'Members' } } }
+      plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 10, padding: 18 } } },
+      scales: { x: { grid: { display: false } }, y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: chartGridColor }, title: { display: true, text: 'Members', font: { weight: '700' } } } }
     }
   });
 
@@ -1144,7 +1329,7 @@ const brgyCounts  = <?= json_encode($brgyCounts) ?>;
 
   new Chart(el, {
     type: 'doughnut',
-    data: { labels: sexLabels, datasets: [{ data: sexCounts, borderWidth: 1 }] },
+    data: { labels: sexLabels, datasets: [{ data: sexCounts, backgroundColor: ['#16a34a','#166534','#6b7280','#111827','#dcfce7'], borderColor: '#ffffff', borderWidth: 3, hoverOffset: 6 }] },
     options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
   });
 })();
@@ -1156,7 +1341,7 @@ const brgyCounts  = <?= json_encode($brgyCounts) ?>;
 
   new Chart(el, {
     type: 'doughnut',
-    data: { labels: civilLabels, datasets: [{ data: civilCounts, borderWidth: 1 }] },
+    data: { labels: civilLabels, datasets: [{ data: civilCounts, backgroundColor: ['#15803d','#16a34a','#6b7280','#111827','#dcfce7','#d1d5db'], borderColor: '#ffffff', borderWidth: 3, hoverOffset: 6 }] },
     options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
   });
 })();
@@ -1183,12 +1368,12 @@ const brgyCounts  = <?= json_encode($brgyCounts) ?>;
 
   const chart = new Chart(el, {
     type: 'bar',
-    data: { labels: init.labels, datasets: [{ label: 'Members', data: init.data, borderWidth: 1 }] },
+    data: { labels: init.labels, datasets: [{ label: 'Members', data: init.data, backgroundColor: 'rgba(22, 163, 74, 0.78)', borderColor: greenDark, borderWidth: 1.5, borderRadius: 8, maxBarThickness: 36 }] },
     options: {
       responsive: true,
       maintainAspectRatio: false,
-      plugins: { legend: { position: 'bottom' } },
-      scales: { y: { beginAtZero: true, ticks: { precision: 0 } } }
+      plugins: { legend: { position: 'bottom', labels: { usePointStyle: true, boxWidth: 10, padding: 16 } } },
+      scales: { x: { grid: { display: false } }, y: { beginAtZero: true, ticks: { precision: 0 }, grid: { color: chartGridColor } } }
     }
   });
 
