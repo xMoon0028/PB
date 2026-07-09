@@ -27,9 +27,109 @@ if ($id <= 0) {
 // ======================
 $MEMBER_TYPES = [
     "Individual",
-    "School",
-    "Business & Industry",
-    "Lipa Clergy and Religious Congregation"
+    "Institution"
+];
+
+// ======================
+// Vicariate and Parish options
+// ======================
+$VICARIATE_PARISHES = [
+    "VICARIATE I" => [
+        "ST. FRANCIS XAVIER PARISH, Nasugbu",
+        "PAROKYA NG STO. DOMINGO DE SILOS, Calatagan",
+        "PAROKYA NI SAN JUAN BAUTISTA, Lian",
+        "PARROQUIA DE SAN VICENTE FERRER, Tuy",
+        "PARISH OF NUESTRA SEÑORA DE LA PAZ Y BUEN VIAJE, Wawa",
+    ],
+    "VICARIATE II" => [
+        "IMMACULATE CONCEPTION PARISH, Balayan",
+        "ST. RAPHAEL THE ARCHANGEL PARISH, Calaca",
+        "ST. GABRIEL (QUASI PARISH)",
+        "PARISH OF THE VISITATION OF THE BLESSED VIRGIN MARY, Payapa",
+        "ST. ANTHONY OF PADUA PARISH, Kaylaway",
+    ],
+    "VICARIATE III" => [
+        "SAN NICOLAS DE TOLENTINO PARISH, San Nicolas",
+        "PARISH OF OUR LADY OF MIRACULOUS MEDAL, Subic",
+        "PARISH OF OUR MOTHER OF PERPETUAL HELP, Agoncillo",
+        "SAN ROQUE PARISH, Lemery",
+        "PARISH OF MAHAL NA POON NG BANAL NA KRUS, Matingain",
+    ],
+    "VICARIATE IV" => [
+        "MINOR BASILICA AND PARISH OF ST. MARTIN OF TOURS, Taal",
+        "SAN ISIDRO LABRADOR PARISH, San Luis",
+        "INVENCION DE LA STA. CRUZ PARISH, Alitagtag",
+        "PARISH AND ARCHDIOCESAN SHRINE OF SAN ISIDRO LABRADOR, Cuenca",
+        "PARISH OF ST. THERESE OF THE CHILD JESUS AND OF THE HOLY FACE, Sta. Teresita",
+        "SHRINE OF OUR LADY OF CAYSASAY, Labac,Taal",
+    ],
+    "VICARIATE V" => [
+        "ST. FRANCIS OF PAOLA PARISH, Mabini",
+        "PARROQUIA DE SAN ROQUE, Tingloy",
+        "HOLY FAMILY PARISH, Bolo",
+    ],
+    "VICARIATE VI" => [
+        "IMMACULATE CONCEPTION PARISH, Bauan",
+        "OUR MOTHER OF PERPETUAL HELP, Aplaya",
+        "ST. MARY MAGDALENE PARISH, Bayanan",
+        "PARISH OF SAN PASCUAL BAYLON, San Pascual",
+    ],
+    "VICARIATE VII" => [
+        "MINOR BASILICA AND PARISH OF THE IMMACULATE CONCEPTION, Batangas City",
+        "PARISH OF ST. MARY EUPHRASIA, Kumintang",
+        "PARISH OF THE MOST HOLY TRINITY, Pallocan",
+        "STA. RITA PARISH, Bolbok",
+        "SAN ISIDRO LABRADOR PARISH, San Isidro, Bats.",
+    ],
+    "VICARIATE VIII" => [
+        "PARISH OF SAN LORENZO RUIZ, Dagatan",
+        "NUESTRA SENORA DE LA MERCED PARISH, Taysan",
+        "ST. MICHAEL THE ARCHANGEL PARISH, Ilijan",
+        "ST. PAUL THE APOSTLE PARISH, Isla Verde",
+        "ST. MICHAEL THE ARCHANGEL PARISH, Lobo",
+    ],
+    "VICARIATE IX" => [
+        "OUR LADY OF THE ROSARY PARISH, Rosario",
+        "PARROQUIA DE LA SAGRADA FAMILIA, Alupay",
+        "SAN JUAN NEPOMUCENO PARISH, San Juan",
+        "MOST HOLY ROSARY PARISH, Padre Garcia",
+    ],
+    "VICARIATE X" => [
+        "ST. JOSEPH THE PATRIARCH PARISH, San Jose",
+        "PARISH OF ST. JAMES THE GREATER, Ibaan",
+        "PARISH OF ST. ANTHONY OF PADUA, Bolbok",
+        "OUR LADY OF PEACE AND GOOD VOYAGE PARISH - Lodlod",
+    ],
+    "VICARIATE XI" => [
+        "PARROQUIA DE STO. NINO, Pinagtungulan",
+        "IMMACULATE CONCEPTION PARISH, M. Kahoy",
+        "DIVINA PASTORA PARISH, Tambo",
+        "ST. VINCENT FERRER PARISH, Banay-Banay",
+        "PARROQUIA DE NUESTRA SEÑORA DE LA PAZ DE BALETE, Balete",
+    ],
+    "VICARIATE XII" => [
+        "METROPOLITAN CATHEDRAL AND PARISH OF SAN SEBASTIAN, Lipa",
+        "PARISH OF MARY MEDIATRIX OF ALL GRACE, Antiplo del Norte",
+        "PARISH OF STO. NINO, Marawoy",
+        "PARISH OF ST. THERESE OF THE CHILD JESUS, Talisay",
+        "SAN ISIDRO LABRADOR PARISH, San Isidro, Lipa",
+        "PARISH OF ST. JOSEPH THE WORKER, Inosloban, Lipa",
+    ],
+    "VICARIATE XIII" => [
+        "IMMACULATE CONCEPTION PARISH, Malvar",
+        "PARISH OF NUESTRA SENORA DE LA SOLEDAD, Darasa",
+        "ST. JOHN THE EVANGELIST PARISH, Tanauan",
+        "ST. THOMAS AQUINAS PARISH, Sto. Tomas",
+        "PARISH OF STA. CLARA, Sta. Clara",
+        "PARISH AND NATIONAL SHRINE OF ST. PADRE PIO, Sto. Tomas",
+    ],
+    "VICARIATE XIV" => [
+        "PARISH OF ST. AUGUSTINE, Santor",
+        "QUEEN OF ALL SAINTS PARISH, Balele",
+        "PARISH OF THE HOLY FAMILY, Luyos",
+        "SAN GUILLERMO PARISH, Talisay",
+        "IMMACULATE CONCEPTION PARISH, Laurel",
+    ],
 ];
 
 // ✅ helper
@@ -120,6 +220,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $province     = trim((string)($_POST['province'] ?? ''));
     $city         = trim((string)($_POST['city'] ?? ''));
     $barangay     = trim((string)($_POST['barangay'] ?? ''));
+    $country      = trim((string)($_POST['country'] ?? ''));
+
+    $otherProvinceValue = 'Other / Outside Philippines';
+    $isOtherCountryAddress = ($province === $otherProvinceValue);
 
     $vicariate    = trim((string)($_POST['vicariate'] ?? ''));
     $parish       = trim((string)($_POST['parish'] ?? ''));
@@ -143,9 +247,26 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $isInstitutionLike = !$isIndividual;
 
     // ✅ Address required for all
-    if ($message === "" && ($province === '' || $city === '' || $barangay === '')) {
-        $message = "Complete address is required (Province, City, Barangay).";
-        $messageType = "danger";
+    // Philippines address: Province, City, Barangay
+    // Other / Outside Philippines: Country only
+    if ($message === "") {
+        if ($province === '') {
+            $message = "Province is required.";
+            $messageType = "danger";
+        } elseif ($isOtherCountryAddress) {
+            if ($country === '') {
+                $message = "Country is required if address is Other / Outside Philippines.";
+                $messageType = "danger";
+            } else {
+                $city = '';
+                $barangay = '';
+            }
+        } elseif ($city === '' || $barangay === '') {
+            $message = "Complete address is required (Province, City, Barangay).";
+            $messageType = "danger";
+        } else {
+            $country = '';
+        }
     }
 
     // ✅ Institution-like rules
@@ -198,6 +319,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($isBatangas) {
             if ($vicariate === '' || $parish === '') {
                 $message = "Vicariate and Parish are required if Province is Batangas.";
+                $messageType = "danger";
+            } elseif (!array_key_exists($vicariate, $VICARIATE_PARISHES)) {
+                $message = "Invalid Vicariate selected.";
+                $messageType = "danger";
+            } elseif (!in_array($parish, $VICARIATE_PARISHES[$vicariate], true)) {
+                $message = "Invalid Parish selected for the selected Vicariate.";
                 $messageType = "danger";
             }
         } else {
@@ -302,6 +429,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     province = ?,
                     city = ?,
                     barangay = ?,
+                    country = ?,
                     civil_status = ?,
                     nationality = ?,
                     birthday = ?,
@@ -317,7 +445,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (!$update_stmt) die("Prepare failed (member update): " . $conn->error);
 
             $update_stmt->bind_param(
-                "ssssssssssssssssssi",
+                "sssssssssssssssssssi",
                 $member_type,
                 $institution_name,
                 $last_name,
@@ -328,6 +456,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $province,
                 $city,
                 $barangay,
+                $country,
                 $civil_status,
                 $nationality,
                 $birthday,
@@ -607,6 +736,19 @@ $isBatangasUI = $isBatangasUI ?? (mb_strtolower(trim((string)($member['province'
                         <option value="">Select Barangay</option>
                       </select>
                     </div>
+
+                    <div class="col-md-12" id="countryWrap" style="display:none;">
+                      <label class="form-label">Country <span class="text-danger">*</span></label>
+                      <input
+                        type="text"
+                        id="country"
+                        name="country"
+                        class="form-control"
+                        placeholder="Enter country"
+                        value="<?= h((string)($member['country'] ?? '')) ?>"
+                      >
+                      <div class="text-muted small mt-1">Use this only for members outside the Philippines.</div>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -622,14 +764,23 @@ $isBatangasUI = $isBatangasUI ?? (mb_strtolower(trim((string)($member['province'
                   <div class="row g-3">
                     <div class="col-md-6">
                       <label class="form-label">Vicariate <span class="text-danger">*</span></label>
-                      <input type="text" id="vicariateInput" name="vicariate" class="form-control"
-                             value="<?= h((string)($member['vicariate'] ?? '')) ?>" <?= $isBatangasUI ? 'required' : '' ?>>
+                      <select id="vicariateInput" name="vicariate" class="form-select" <?= $isBatangasUI ? 'required' : '' ?>>
+                        <option value="">Select Vicariate</option>
+                        <?php
+                          $savedVicariate = trim((string)($member['vicariate'] ?? ''));
+                          foreach ($VICARIATE_PARISHES as $vicName => $parishes) {
+                              $sel = ($savedVicariate === $vicName) ? 'selected' : '';
+                              echo '<option value="' . h($vicName) . '" ' . $sel . '>' . h($vicName) . '</option>';
+                          }
+                        ?>
+                      </select>
                     </div>
 
                     <div class="col-md-6">
                       <label class="form-label">Parish <span class="text-danger">*</span></label>
-                      <input type="text" id="parishInput" name="parish" class="form-control"
-                             value="<?= h((string)($member['parish'] ?? '')) ?>" <?= $isBatangasUI ? 'required' : '' ?>>
+                      <select id="parishInput" name="parish" class="form-select" <?= $isBatangasUI ? 'required' : '' ?> <?= $savedVicariate === '' ? 'disabled' : '' ?>>
+                        <option value="">Select Parish</option>
+                      </select>
                     </div>
                   </div>
                 </div>
@@ -709,6 +860,9 @@ document.addEventListener("DOMContentLoaded", function () {
     const provinceSelect = document.getElementById("province");
     const citySelect = document.getElementById("city");
     const barangaySelect = document.getElementById("barangay");
+    const countryWrap = document.getElementById("countryWrap");
+    const countryInput = document.getElementById("country");
+    const OTHER_PROVINCE_VALUE = "Other / Outside Philippines";
 
     // Church controls
     const churchSection = document.getElementById("churchSection");
@@ -718,6 +872,10 @@ document.addEventListener("DOMContentLoaded", function () {
     const savedProvince = <?= json_encode(trim((string)($member['province'] ?? ''))) ?>;
     const savedCity = <?= json_encode(trim((string)($member['city'] ?? ''))) ?>;
     const savedBarangay = <?= json_encode(trim((string)($member['barangay'] ?? ''))) ?>;
+    const savedCountry = <?= json_encode(trim((string)($member['country'] ?? ''))) ?>;
+    const savedVicariate = <?= json_encode(trim((string)($member['vicariate'] ?? ''))) ?>;
+    const savedParish = <?= json_encode(trim((string)($member['parish'] ?? ''))) ?>;
+    const vicariateParishes = <?= json_encode($VICARIATE_PARISHES, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>;
 
     function isInstitutionLike(type){
         return String(type || '').trim() !== 'Individual';
@@ -760,16 +918,87 @@ document.addEventListener("DOMContentLoaded", function () {
         }
     }
 
+    function isOtherCountry(provinceName) {
+        return String(provinceName || '').trim() === OTHER_PROVINCE_VALUE;
+    }
+
+    function resetPhilippinesAddressFields() {
+        if (citySelect) {
+            citySelect.innerHTML = '<option value="">Select City/Municipality</option>';
+            citySelect.disabled = true;
+            citySelect.required = true;
+        }
+        if (barangaySelect) {
+            barangaySelect.innerHTML = '<option value="">Select Barangay</option>';
+            barangaySelect.disabled = true;
+            barangaySelect.required = true;
+        }
+    }
+
+    function applyCountryAddressUI(provinceName) {
+        const other = isOtherCountry(provinceName);
+
+        if (countryWrap) countryWrap.style.display = other ? '' : 'none';
+        if (countryInput) {
+            countryInput.required = other;
+            if (!other) countryInput.value = '';
+        }
+
+        if (citySelect) citySelect.required = !other;
+        if (barangaySelect) barangaySelect.required = !other;
+
+        if (other) {
+            if (citySelect) {
+                citySelect.innerHTML = '<option value="">Not Applicable</option>';
+                citySelect.value = '';
+                citySelect.disabled = true;
+            }
+            if (barangaySelect) {
+                barangaySelect.innerHTML = '<option value="">Not Applicable</option>';
+                barangaySelect.value = '';
+                barangaySelect.disabled = true;
+            }
+        }
+    }
+
+    function loadParishes(selectedVicariate, selectedParish = '') {
+        if (!parInput) return;
+
+        parInput.innerHTML = '<option value="">Select Parish</option>';
+
+        if (!selectedVicariate || !vicariateParishes[selectedVicariate]) {
+            parInput.disabled = true;
+            parInput.value = '';
+            return;
+        }
+
+        vicariateParishes[selectedVicariate].forEach(function (parishName) {
+            const opt = document.createElement("option");
+            opt.value = parishName;
+            opt.textContent = parishName;
+            if (parishName === selectedParish) opt.selected = true;
+            parInput.appendChild(opt);
+        });
+
+        parInput.disabled = false;
+    }
+
     function toggleChurch(provinceName){
         const isBatangas = (String(provinceName || '').trim().toLowerCase() === 'batangas');
         if (isBatangas) {
             if (churchSection) churchSection.style.display = '';
             if (vicInput) vicInput.required = true;
             if (parInput) parInput.required = true;
+            loadParishes(vicInput ? vicInput.value : '', parInput ? parInput.value : '');
         } else {
             if (churchSection) churchSection.style.display = 'none';
             if (vicInput) { vicInput.required = false; vicInput.value = ''; }
-            if (parInput) { parInput.required = false; parInput.value = ''; }
+            if (parInput) {
+                parInput.required = false;
+                parInput.value = '';
+                parInput.innerHTML = '<option value="">Select Parish</option>';
+                parInput.disabled = true;
+            }
         }
     }
 
@@ -778,6 +1007,13 @@ document.addEventListener("DOMContentLoaded", function () {
         .then(res => res.json())
         .then(data => {
             data.sort((a,b)=>a.name.localeCompare(b.name));
+
+            const otherOpt = document.createElement("option");
+            otherOpt.value = OTHER_PROVINCE_VALUE;
+            otherOpt.textContent = OTHER_PROVINCE_VALUE;
+            if (savedProvince === OTHER_PROVINCE_VALUE || (savedCountry && !savedProvince)) otherOpt.selected = true;
+            provinceSelect.appendChild(otherOpt);
+
             data.forEach(p => {
                 let opt = document.createElement("option");
                 opt.value = p.name;
@@ -787,9 +1023,10 @@ document.addEventListener("DOMContentLoaded", function () {
                 provinceSelect.appendChild(opt);
             });
 
-            toggleChurch(savedProvince);
+            applyCountryAddressUI(provinceSelect.value);
+            toggleChurch(provinceSelect.value);
 
-            if (savedProvince) {
+            if (provinceSelect.value && !isOtherCountry(provinceSelect.value)) {
                 const code = provinceSelect.options[provinceSelect.selectedIndex]?.dataset.code;
                 if (code) loadCities(code);
             }
@@ -836,12 +1073,14 @@ document.addEventListener("DOMContentLoaded", function () {
     }
 
     provinceSelect.addEventListener("change", function(){
+        applyCountryAddressUI(this.value);
         toggleChurch(this.value);
 
-        citySelect.innerHTML = '<option value="">Select City/Municipality</option>';
-        barangaySelect.innerHTML = '<option value="">Select Barangay</option>';
-        citySelect.disabled = true;
-        barangaySelect.disabled = true;
+        if (isOtherCountry(this.value)) {
+            return;
+        }
+
+        resetPhilippinesAddressFields();
 
         const code = this.options[this.selectedIndex]?.dataset.code;
         if (code) loadCities(code);
@@ -853,6 +1092,16 @@ document.addEventListener("DOMContentLoaded", function () {
         const code = this.options[this.selectedIndex]?.dataset.code;
         if (code) loadBarangays(code);
     });
+
+    if (vicInput) {
+        vicInput.addEventListener("change", function () {
+            loadParishes(this.value, '');
+        });
+
+        if (savedVicariate) {
+            loadParishes(savedVicariate, savedParish);
+        }
+    }
 
     // Member type behavior
     if (memberTypeSelect) {

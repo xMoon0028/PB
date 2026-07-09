@@ -15,21 +15,19 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
 }
 
 $member_id = isset($_POST['member_id']) ? (int)$_POST['member_id'] : 0;
-$donation_particulars = trim($_POST['donation_particulars'] ?? '');
 
-// ✅ payment_received_particulars is OPTIONAL now
+$donation_particulars = trim($_POST['donation_particulars'] ?? '');
 $payment_received_particulars = trim($_POST['payment_received_particulars'] ?? '');
 
-// ✅ NEW: transaction / OR number (optional)
 $transaction_no = trim($_POST['transaction_no'] ?? '');
+$notes = trim($_POST['notes'] ?? '');
 
 $amount = isset($_POST['amount']) ? (float)$_POST['amount'] : 0;
 $mode_of_payment = trim($_POST['mode_of_payment'] ?? '');
 
-// Basic validation
 if (
   $member_id <= 0 ||
-  $donation_particulars === '' ||
+  ($donation_particulars === '' && $payment_received_particulars === '') ||
   $mode_of_payment === '' ||
   $amount <= 0
 ) {
@@ -38,11 +36,11 @@ if (
   exit;
 }
 
-// Normalize optional fields to NULL if empty (clean DB values)
+if ($donation_particulars === '') $donation_particulars = null;
 if ($payment_received_particulars === '') $payment_received_particulars = null;
 if ($transaction_no === '') $transaction_no = null;
+if ($notes === '') $notes = null;
 
-// Ensure member exists
 $chk = $conn->prepare("SELECT id FROM members WHERE id = ? LIMIT 1");
 if (!$chk) {
   $_SESSION['error'] = "Database error: failed to validate member.";
@@ -62,11 +60,10 @@ if (!$exists) {
   exit;
 }
 
-// ✅ Insert donation (with transaction_no)
 $sql = "
 INSERT INTO donations
-(member_id, donation_particulars, payment_received_particulars, amount, mode_of_payment, transaction_no, created_at)
-VALUES (?, ?, ?, ?, ?, ?, NOW())
+(member_id, donation_particulars, payment_received_particulars, amount, mode_of_payment, transaction_no, notes, created_at)
+VALUES (?, ?, ?, ?, ?, ?, ?, NOW())
 ";
 
 $stmt = $conn->prepare($sql);
@@ -76,23 +73,15 @@ if (!$stmt) {
   exit;
 }
 
-/**
- * Bind types:
- * i = member_id
- * s = donation_particulars
- * s = payment_received_particulars (nullable)
- * d = amount
- * s = mode_of_payment
- * s = transaction_no (nullable)
- */
 $stmt->bind_param(
-  "issdss",
+  "issdsss",
   $member_id,
   $donation_particulars,
   $payment_received_particulars,
   $amount,
   $mode_of_payment,
-  $transaction_no
+  $transaction_no,
+  $notes
 );
 
 $ok = $stmt->execute();

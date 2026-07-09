@@ -55,22 +55,30 @@ $base = rtrim((string)BASE_URL, '/');
 
 $routes = [
     'home'      => $base . '/index.php',
-    'members'   => $base . '/members/list_members.php',
+    'members_individual'   => $base . '/members/list_members.php',
+    'members_institution'  => $base . '/members/list_institution.php',
     'donations' => $base . '/donation/list_donation.php',
     'users'     => $base . '/admin/manage_users.php',
     'logs'      => $base . '/admin/activity_logs.php',
     'approve'   => $base . '/admin/approve_users.php',
     'profile'   => $base . '/admin/profile_page.php',
     'overall'   => $base . '/reports/overall_report.php',
+    'individual_report' => $base . '/reports/individual_report.php',
+    'institution_report' => $base . '/reports/institution_report.php',
     'donor'     => $base . '/reports/donor_report.php',
+    'backup'    => $base . '/admin/export_database.php',
     'logout'    => $base . '/auth/logout.php',
 ];
 
 $roleCanManageUsers = in_array($role, ['admin', 'executive_admin'], true);
 $roleCanApprove     = ($role === 'executive_admin');
 
-$reportsActive = is_active('/reports', false)
-    || is_active('/reports/overall_report.php', true)
+$membersActive = is_active('/members/list_members.php', true)
+    || is_active('/members/list_institution.php', true);
+
+$reportsActive = is_active('/reports/overall_report.php', true)
+    || is_active('/reports/individual_report.php', true)
+    || is_active('/reports/institution_report.php', true)
     || is_active('/reports/donor_report.php', true);
 
 $logoWebPath  = $base . '/assets/images/logo.png';
@@ -409,6 +417,21 @@ $meInitials = initials($name);
       padding: 10px 14px;
     }
   }
+
+  .app-navbar .brand{
+    display:flex;
+    align-items:center;
+    gap:14px;
+    text-decoration:none;
+    color:inherit;
+}
+
+.app-navbar .brand img{
+    width:48px;
+    height:48px;
+    object-fit:contain;
+    flex-shrink:0;
+}
 </style>
 
 <header class="app-navbar" aria-label="Top navigation">
@@ -418,11 +441,18 @@ $meInitials = initials($name);
       <i class="fa-solid fa-bars"></i>
     </button>
 
-    <a class="brand" href="<?= e($routes['home']) ?>">
-      <div class="brand-mark <?= $hasLogo ? '' : 'no-logo' ?>">
-        <img src="<?= e($logoWebPath) ?>" alt="Logo">
-        <i class="fa-solid fa-hand-holding-heart brand-fallback" aria-hidden="true"></i>
-      </div>
+<a class="brand" href="<?= e($routes['home']) ?>">
+    <img
+        src="<?= e($base . '/assets/images/logo.png') ?>"
+        alt="PB System Logo"
+        style="width:48px;height:48px;object-fit:contain;"
+    >
+
+    <div class="d-flex flex-column lh-sm">
+        <span class="brand-title">PB System</span>
+        <small class="brand-subtitle">Member Management</small>
+    </div>
+</a>
 
       <div class="d-flex flex-column lh-sm">
         <span class="brand-title">PB System</span>
@@ -431,9 +461,25 @@ $meInitials = initials($name);
     </a>
 
     <nav class="nav-links" aria-label="Main navigation">
-      <a class="nav-a <?= is_active('/members/list_members.php', true) ? 'active' : '' ?>" href="<?= e($routes['members']) ?>">
-        <i class="fa-solid fa-users"></i> Members
-      </a>
+      <div class="dropdown">
+        <button type="button"
+                class="nav-a <?= $membersActive ? 'active' : '' ?>"
+                id="membersBtn"
+                aria-expanded="<?= $membersActive ? 'true' : 'false' ?>"
+                aria-controls="membersMenu">
+          <i class="fa-solid fa-users"></i> Members
+          <i class="fa-solid fa-chevron-down" aria-hidden="true" style="font-size:.78rem;"></i>
+        </button>
+
+        <div class="dropdown-menu <?= $membersActive ? 'show' : '' ?>" id="membersMenu" role="menu">
+          <a class="<?= is_active('/members/list_members.php', true) ? 'active' : '' ?>" href="<?= e($routes['members_individual']) ?>">
+            <i class="fa-solid fa-user"></i> Individual Members
+          </a>
+          <a class="<?= is_active('/members/list_institution.php', true) ? 'active' : '' ?>" href="<?= e($routes['members_institution']) ?>">
+            <i class="fa-solid fa-building"></i> Institution Members
+          </a>
+        </div>
+      </div>
 
       <a class="nav-a <?= is_active('/donation/list_donation.php', true) ? 'active' : '' ?>" href="<?= e($routes['donations']) ?>">
         <i class="fa-solid fa-peso-sign"></i> Donations
@@ -469,11 +515,23 @@ $meInitials = initials($name);
           <a class="<?= is_active('/reports/overall_report.php', true) ? 'active' : '' ?>" href="<?= e($routes['overall']) ?>">
             <i class="fa-solid fa-chart-line"></i> Overall Report
           </a>
+          <a class="<?= is_active('/reports/individual_report.php', true) ? 'active' : '' ?>" href="<?= e($routes['individual_report']) ?>">
+            <i class="fa-solid fa-user"></i> Individual Report
+          </a>
+          <a class="<?= is_active('/reports/institution_report.php', true) ? 'active' : '' ?>" href="<?= e($routes['institution_report']) ?>">
+            <i class="fa-solid fa-building"></i> Institution Report
+          </a>
           <a class="<?= is_active('/reports/donor_report.php', true) ? 'active' : '' ?>" href="<?= e($routes['donor']) ?>">
-            <i class="fa-solid fa-users"></i> Donor Report
+            <i class="fa-solid fa-hand-holding-heart"></i> Donor Report
           </a>
         </div>
       </div>
+
+      <?php if ($roleCanManageUsers): ?>
+        <a class="nav-a <?= is_active('/admin/export_database.php', true) ? 'active' : '' ?>" href="<?= e($routes['backup']) ?>" onclick="return confirm('Download a full database backup now?');">
+          <i class="fa-solid fa-database"></i> Backup Database
+        </a>
+      <?php endif; ?>
     </nav>
 
     <div class="nav-right">
@@ -493,9 +551,17 @@ $meInitials = initials($name);
   </div>
 
   <div class="mobile-menu" id="mobileMenu" aria-label="Mobile menu">
-    <a class="nav-a <?= is_active('/members/list_members.php', true) ? 'active' : '' ?>" href="<?= e($routes['members']) ?>">
-      <i class="fa-solid fa-users"></i> Members
-    </a>
+    <div class="mobile-section" style="border-top:0; padding-top:0; margin-top:0;">
+      <div class="mobile-section-title">
+        <i class="fa-solid fa-users"></i> Members
+      </div>
+      <a class="nav-a <?= is_active('/members/list_members.php', true) ? 'active' : '' ?>" href="<?= e($routes['members_individual']) ?>">
+        <i class="fa-solid fa-user"></i> Individual Members
+      </a>
+      <a class="nav-a <?= is_active('/members/list_institution.php', true) ? 'active' : '' ?>" href="<?= e($routes['members_institution']) ?>">
+        <i class="fa-solid fa-building"></i> Institution Members
+      </a>
+    </div>
 
     <a class="nav-a <?= is_active('/donation/list_donation.php', true) ? 'active' : '' ?>" href="<?= e($routes['donations']) ?>">
       <i class="fa-solid fa-peso-sign"></i> Donations
@@ -521,15 +587,25 @@ $meInitials = initials($name);
       <div class="mobile-section-title">
         <i class="fa-solid fa-file-lines"></i> Reports
       </div>
-
       <a class="nav-a <?= is_active('/reports/overall_report.php', true) ? 'active' : '' ?>" href="<?= e($routes['overall']) ?>">
         <i class="fa-solid fa-chart-line"></i> Overall Report
       </a>
-
+      <a class="nav-a <?= is_active('/reports/individual_report.php', true) ? 'active' : '' ?>" href="<?= e($routes['individual_report']) ?>">
+        <i class="fa-solid fa-user"></i> Individual Report
+      </a>
+      <a class="nav-a <?= is_active('/reports/institution_report.php', true) ? 'active' : '' ?>" href="<?= e($routes['institution_report']) ?>">
+        <i class="fa-solid fa-building"></i> Institution Report
+      </a>
       <a class="nav-a <?= is_active('/reports/donor_report.php', true) ? 'active' : '' ?>" href="<?= e($routes['donor']) ?>">
-        <i class="fa-solid fa-users"></i> Donor Report
+        <i class="fa-solid fa-hand-holding-heart"></i> Donor Report
       </a>
     </div>
+
+    <?php if ($roleCanManageUsers): ?>
+      <a class="nav-a <?= is_active('/admin/export_database.php', true) ? 'active' : '' ?>" href="<?= e($routes['backup']) ?>" onclick="return confirm('Download a full database backup now?');">
+        <i class="fa-solid fa-database"></i> Backup Database
+      </a>
+    <?php endif; ?>
   </div>
 </header>
 
@@ -538,11 +614,20 @@ $meInitials = initials($name);
   const menuBtn = document.getElementById('menuBtn');
   const mobileMenu = document.getElementById('mobileMenu');
 
+  const membersBtn = document.getElementById('membersBtn');
+  const membersMenu = document.getElementById('membersMenu');
+
   const reportBtn = document.getElementById('reportBtn');
   const reportMenu = document.getElementById('reportMenu');
 
   function closeMobile(){
     mobileMenu?.classList.remove('show');
+  }
+
+  function closeMembers(){
+    if (!membersMenu || !membersBtn) return;
+    membersMenu.classList.remove('show');
+    membersBtn.setAttribute('aria-expanded', 'false');
   }
 
   function closeReports(){
@@ -554,13 +639,26 @@ $meInitials = initials($name);
   menuBtn?.addEventListener('click', function (e) {
     e.stopPropagation();
     mobileMenu?.classList.toggle('show');
+    closeMembers();
     closeReports();
+  });
+
+  membersBtn?.addEventListener('click', function (e) {
+    e.stopPropagation();
+    const isOpen = membersMenu.classList.toggle('show');
+    membersBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    closeReports();
+  });
+
+  membersMenu?.addEventListener('click', function (e) {
+    e.stopPropagation();
   });
 
   reportBtn?.addEventListener('click', function (e) {
     e.stopPropagation();
     const isOpen = reportMenu.classList.toggle('show');
     reportBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    closeMembers();
   });
 
   reportMenu?.addEventListener('click', function (e) {
@@ -573,12 +671,14 @@ $meInitials = initials($name);
 
   document.addEventListener('click', function () {
     closeMobile();
+    closeMembers();
     closeReports();
   });
 
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') {
       closeMobile();
+      closeMembers();
       closeReports();
     }
   });
